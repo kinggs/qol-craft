@@ -1,0 +1,30 @@
+# AGENTS.md
+
+Read this before working in this repository. The rules in [`CONTRIBUTING.md`](CONTRIBUTING.md) apply to people and coding agents alike; this file is the repo map and the invariants to preserve.
+
+## What This Repository Is
+
+`qol-craft` is an MIT-licensed, game-agnostic **knowledge base, curated Vanilla+ QoL catalog, multiplayer architecture guide, and reusable agent skill** for building clean, well-tested, co-op-first game mods.
+
+Each game's actual mod lives in its **own dedicated repository** (such as [`kinggs/raft-qol`](https://github.com/kinggs/raft-qol)) rather than inside a monorepo here. Do not add duplicate starter-project boilerplate or compiled mod binaries that will rot out of sync with real mods.
+
+## The Map
+
+| Path | What it holds |
+|---|---|
+| `README.md` | Project overview, Two-Tier Vanilla+ boundary, repo map, living mod index, and licence summary. |
+| `catalog/qol-catalog.md` | Curated cross-game QoL primitives (`Storage`, `Inventory`, `Input`, `HUD`, `Navigation`), UX benchmarks, and Tier 1 (Vanilla+) vs. Tier 2 (Comfort) boundary. |
+| `architecture/multiplayer-patterns.md` | Comparative study of 7 multiplayer modding ecosystems, the 4 transaction patterns, contention/sync invariants, and 3-layer verification. |
+| `playbook/engineering-playbook.md` | Cross-game mod engineering playbook (pure-logic linked tests, assembly inspection, verification claims, UI/license hygiene, Windows ↔ Linux/Proton co-op dev loop). |
+| `field-notes/raft-qol.md` | Concrete co-op engineering lessons harvested from `kinggs/raft-qol` (`fix/mp-correctness`). |
+| `.agents/skills/qol-mod-engineering/` | Reusable agent skill (`SKILL.md` + 3 focused `references/`) for auditing, designing, or onboarding a QoL mod in any game. |
+| `scripts/publish-raft-qol-dev.ps1` | Reference PowerShell helper for publishing rolling co-op dev builds to a GitHub prerelease. |
+| `CREDITS.md` | Attribution and explicit licence boundary for every external mod, game, and reference studied. |
+
+## Non-Negotiable Invariants
+
+1. **Zero proprietary or GPL code leaks:** Never commit game DLLs, decompiled game source, proprietary assets, or copied code from GPL/source-available mods. Describe patterns and architectural lessons in original prose; link upstream repos instead.
+2. **Zero personal leaks:** Never commit hardcoded user home paths (`C:\Users\<name>\...`), hostnames, credentials, or private machine details. Parameterize scripts cleanly.
+3. **Keep the skill lean (anti-rot):** Keep `.agents/skills/qol-mod-engineering/` focused on durable workflows and checklists. Do not duplicate volatile version numbers, test counts, or full source listings inside the skill; link to canonical docs instead.
+4. **Preserve the Two-Tier Boundary:** Keep Tier 1 (Vanilla+ Core: zero game-rule/balance/save changes) cleanly separated from Tier 2 (Comfort / Relaxed, opt-in off by default) across all docs.
+5. **Be honest about evidence:** When adding field notes or multiplayer claims, distinguish what was verified in live two-machine co-op vs. solo smoke vs. static inspection vs. researched from docs.

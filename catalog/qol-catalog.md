@@ -1,0 +1,89 @@
+# Curated Cross-Game QoL Catalog
+
+A game-agnostic catalog of high-value, rule-preserving QoL primitives to evaluate whenever entering a new survival, crafting, or sandbox game. Inspired by the cleanest vanilla implementations (*Grounded*, *Terraria*, *Core Keeper*, *Factorio*, *Abiotic Factor*, *Stardew Valley*) and iconic community mods (*Valheim*'s *AzuCraftyBoxes* / *QuickStackStore*, *Minecraft*'s *QuickStack & Craft* / *Quark*, and *Raft*'s *raft-qol*).
+
+---
+
+## 1. The Two-Tier Rule Boundary
+
+Before adding any feature to a game mod, classify it honestly:
+
+| Tier | Rule | Default | Examples |
+|---|---|---|---|
+| **Tier 1 — Vanilla+ Core** | **Zero game-rule changes.** Same recipes, costs, timers, yields, damage, drop rates, progression gates, and save compatibility. Only removes repetitive UI/inventory/input/telemetry friction. | **ON** (modular per-feature toggles) | Craft/build/refuel from nearby chests, quick deposit, restock, inventory sort, hold-to-repeat interact, look-at telemetry, compass/markers, steering recenter, sub-ingredient quick craft. |
+| **Tier 2 — Comfort / Relaxed** | **Alters convenience/rules** (balance, progression, or inventory automation beyond pure UI friction). Must be clearly walled off in settings/presets and never bundled into Vanilla+. | **OFF** | Keep inventory on death, 100% build refund, faster gathering tools, boosted engines/sails, auto-refill hand from chests, cross-map "magic" storage. |
+
+**Save-Safety Invariant (Both Tiers):** Prefer **zero custom serialized data** in world saves. Uninstalling the mod must leave existing worlds cleanly loadable in vanilla.
+
+---
+
+## 2. UX Benchmarks: What Makes the Best Implementations Feel Effortless
+
+| Game / Mod | Standout Mechanic | Core UX Lesson to Steal |
+|---|---|---|
+| **Grounded** | Hot Deposit (`N`), radius pull for blueprints & benches, per-item un-depositable toggle | Stand in your storage hub, press one key, and move on. Blueprints pull from chests/pallets just like crafting benches. |
+| **Terraria** | Flying-item deposit trails, `Alt+Click` slot favoriting, Restock button | **Spatial confirmation** beats silent disappearance. Seeing where items flew + locking tools eliminates inventory anxiety. |
+| **Core Keeper** | Strict-match quick stack (`Q`), crisp grid & fast sort (`R`) | Never pollute empty chests by default; honor player-curated storage organization. |
+| **Factorio** | Personal logistics thresholds ("always keep N in pocket") | Returning to base should both **push loot out** and **top off essentials**. |
+| **Valheim Mods** (*AzuCraftyBoxes*, *QuickStackStore*) | Combined `Inventory + Chests` recipe counts, container exclusion/reservation | Crafting UI must show honest combined totals, and players need a way to exclude personal/trophy chests in co-op. |
+| **Minecraft Mods** (*QuickStack & Craft*, *Quark*) | Quick Stack + Restock pair, hotbar immunity, locked slots | Minimal keybinds (1–2 keys total) cover 90% of base chores without cluttering the HUD. |
+
+---
+
+## 3. Tier 1 — Vanilla+ Core Catalog
+
+### A. Storage & Crafting Flow
+| ID | Primitive | Player Problem Solved | UX & Edge-Case Invariants |
+|---|---|---|---|
+| `STO-1` | **Craft from Nearby Chests** | Digging through 10 chests before crafting a recipe (and sub-ingredients). | Show combined `inventory + nearby chests` counts in recipe UI. Consume player inventory first (partial stacks before full), then open chest, then nearby closed chests nearest-first. Respect range radius. |
+| `STO-2` | **Build / Repair / Upgrade from Chests** | Hauling wood/nails/stone back and forth while building or repairing a base. | Ghost/preview affordability matches actual pullable pool. Handle partial refunds safely. Skip chests currently open by another player. |
+| `STO-3` | **Refuel / Load Stations from Chests** | Carrying fuel/raw ore/planks to grills, smelters, engines, purifiers, or furnaces. | Prompt availability check and actual consumption must agree. Never consume durable tools/containers unintentionally. |
+| `STO-4` | **Quick Deposit (Stack to Nearby)** | Manually opening every chest to dump matching loot after an expedition. | **Strict match by default** (only chests already holding that item type). Top off partial stacks first, then empty slots in matching chests. Protect hotbar, equipped gear, and durable/tool items by default. Show clear feedback (toast count + sound/visual cue where engine permits). |
+| `STO-5` | **Restock / Top-Off** | Forgetting to refill arrows, food, torches, or building blocks before leaving base. | Optional sibling key/modifier to `STO-4`: pulls matching items from nearby chests *only* up to the stack cap of stacks already in your inventory. Never fills empty inventory slots. |
+| `STO-6` | **Per-Chest Exclusion (Co-op Hygiene)** | Teammate's crafting drains your personal gear or trophy chest. | Lightweight opt-out (e.g., chest name tag/prefix like `[private]` or toggle) that excludes a container from communal `STO-1`–`STO-5` without storing custom save formats. |
+
+### B. Inventory & Item Ergonomics
+| ID | Primitive | Player Problem Solved | UX & Edge-Case Invariants |
+|---|---|---|---|
+| `INV-1` | **Smart Inventory & Chest Sort** | Messy grids with split partial stacks. | Merge partial stacks first, then sort deterministically (category → name → durability/stack size). **Never touch the hotbar or locked slots.** Native-styled button inside existing inventory/chest UI. |
+| `INV-2` | **Slot Locking / Favoriting** | Accidentally dumping, sorting, or crafting away weapons, tools, or emergency food. | Simple toggle (`Alt+Click` or similar where UI permits) with clear visual border. Respected by Quick Deposit, Sort, and Craft-from-Inventory. |
+| `INV-3` | **Return Empty Containers** | Crafting/cooking with bottles, buckets, or bowls deletes or misplaces the container when inventory is tight. | Route returned containers back cleanly without overwriting slots or breaking vanilla recipes. |
+| `INV-4` | **Loot Routing (Backpack-First)** | Picked-up raw materials cluttering empty hotbar slots during exploration. | Route plain stackable raw materials into backpack first; keep tools, weapons, consumables, and placeables eligible for hotbar. *(Evaluate per game whether Tier 1 or Tier 2.)* |
+
+### C. Input & Interaction Ergonomics
+| ID | Primitive | Player Problem Solved | UX & Edge-Case Invariants |
+|---|---|---|---|
+| `INP-1` | **Hold-to-Repeat Interact** | Spamming `E` 40 times to fill tanks, load smelters, harvest plots, or collect cooked stacks. | Configurable hold delay + repeat interval; stops immediately on release or look-away. **In multiplayer:** gate repeats on the host's vanilla echo so latency never double-spends (zero custom packets required). |
+| `INP-2` | **Bulk Craft Modifiers** | Clicking "Craft" 20 times for ropes, planks, or ingots. | Standard `Shift` (+5) / `Ctrl` (+10 or max) modifiers; batch chest sync snapshots into one push per touched chest rather than N snapshots. |
+| `INP-3` | **Input Focus & Shortcut Hygiene** | Mod UI stealing movement keys, leaking typed letters into game hotkeys, or firing world drags through UI panels. | Separate UI pointer capture from world input; avoid text-search fields unless game shortcut suppression is verified in-game; `Esc` / right-click closes nested pickers before exiting the screen. |
+
+### D. HUD & World Telemetry
+| ID | Primitive | Player Problem Solved | UX & Edge-Case Invariants |
+|---|---|---|---|
+| `HUD-1` | **Look-At Container & Machine Telemetry** | Opening chests/smelters/crops just to check fill level, cook timer, fuel remaining, or growth %. | Minimal, native-styled hover readout. Scales cleanly with UI scale/resolution and non-ASCII/localized item names. |
+| `HUD-2` | **Rich Item Tooltips** | Guessing stack size, durability, fuel value, hunger/thirst yield, or chest stock. | Append concise facts to existing tooltips; never bloat or cover the item grid. |
+| `HUD-3` | **Lightweight Orientation / Compass** | Getting disoriented without opening a map or spamming waypoints. | Native-feeling compass strip or subtle directional markers when a game's vanilla navigation is unnecessarily opaque. |
+
+### E. Vehicle, Base & Navigation Controls
+| ID | Primitive | Player Problem Solved | UX & Edge-Case Invariants |
+|---|---|---|---|
+| `NAV-1` | **Steering / Control Ergonomics** | Fighting awkward steering wheels, anchors, or multi-switch base systems (e.g., Raft's wheel recenter + lock key, toggle all engines/sails). | Keep control state host-authoritative via native messages; let guests toggle locks or switches safely when host supports it. |
+
+---
+
+## 4. Tier 2 — Comfort / Relaxed Boundary (Opt-In Only)
+
+Examples that **change game rules or progression** and must live behind an explicit opt-in tier (off by default, clearly labeled):
+- **Auto-Refill Hand from Chests** (pulling fresh tools/stacks into your hand mid-action from nearby storage — alters active combat/building pacing).
+- **Keep Inventory on Death / Full Dismantle Refund** (changes survival risk/economy).
+- **Gathering Speed / Stack Size / Engine Power Multipliers** (changes game balance).
+- **Global / Unlimited-Range Storage Pulls** (removes spatial base-layout meaning).
+
+---
+
+## 5. Cross-Cutting UX Invariants (Check Before Shipping Any Feature)
+
+1. **Minimal Keybinds:** Aim for ≤ 2 new hotkeys across an entire QoL mod; prefer native UI buttons and automatic context hooks.
+2. **Native Look & Feel:** Reuse the game's existing fonts, sprites, sound cues, and Settings/Options screen rather than bolting on foreign IMGUI overlays.
+3. **Zero Silent Failures in Co-op:** If a guest tries a host-authoritative feature on a vanilla host, fail gracefully with a single clear toast (`"Quick deposit requires the host to have <Mod>"`) — never silently corrupt local state.
+4. **Honest Defaults:** Safe defaults out of the box (hotbar protected, strict chest matching, Tier 2 off).

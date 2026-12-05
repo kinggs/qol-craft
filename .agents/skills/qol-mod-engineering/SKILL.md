@@ -1,0 +1,44 @@
+---
+name: qol-mod-engineering
+description: "Design, implement, audit, and verify Vanilla+ co-op-first QoL game mods across Unity/C# and other engines: feature scoping, pure-logic test separation, assembly inspection, multiplayer authority & messaging patterns, and honest verification checklists."
+---
+
+# QoL Mod Engineering
+
+Use this skill when designing, auditing, or building a QoL mod grounded in the `qol-craft` knowledge base. Keep game-specific build findings in the target mod's own repo-local skill; use this skill for durable cross-game architecture and engineering discipline.
+
+## Workflow
+
+1. **Classify scope first (Two-Tier Boundary).**
+   - Check [`catalog/qol-catalog.md`](../../../catalog/qol-catalog.md).
+   - Keep **Tier 1 (Vanilla+ Core)** strictly rule-preserving (zero balance/cost/speed/save-format changes).
+   - Wall off any **Tier 2 (Comfort / Relaxed)** feature behind explicit opt-in settings, off by default.
+2. **Inspect the real game runtime before writing code.**
+   - Follow [`references/game-onboarding.md`](references/game-onboarding.md).
+   - Decompile/inspect actual installed assemblies or scripts (keep inspection artifacts outside the repo). Record the exact game build ID.
+   - Trace the full vanilla lifecycle: input/UI check → state mutation → network broadcast → cleanup → save/reload.
+3. **Choose the lightest safe multiplayer architecture.**
+   - Follow [`references/architecture-checklist.md`](references/architecture-checklist.md) and [`architecture/multiplayer-patterns.md`](../../../architecture/multiplayer-patterns.md).
+   - Prefer zero-custom-packet vanilla echo gating → two-phase host-authoritative request/commit → optimistic local + host reconcile (only for strictly synchronous vanilla hooks).
+   - Piggyback native container snapshots for world state; keep custom protocols opt-in so vanilla peers see zero unexpected traffic.
+4. **Separate pure logic from engine integration.**
+   - Place deterministic planners, matchers, cost solvers, input/echo state machines, settle-window clocks, and binary serializers in plain source files with zero engine imports.
+   - Link those exact source files into an independent test project (`dotnet test` / `JUnit`) that runs in milliseconds without game binaries.
+5. **Match verification to the claim.**
+   - Follow [`references/verification-and-evidence.md`](references/verification-and-evidence.md).
+   - State explicitly what was verified (build, pure tests, reflection/IL check, solo smoke, live two-machine co-op) and what remains unverified.
+
+## Non-Negotiable Invariants
+
+- **Save safety:** Never write custom serialized data into game saves unless explicitly designed and versioned; removing the mod should leave worlds loadable in vanilla.
+- **Container contention safety:** Never mutate containers currently open by another peer or within a remote-close settle window. Batch multi-action snapshots.
+- **Cross-feature guard rails:** Guard automated inventory changes (Quick Deposit, bulk removals) against re-entering other hooks (auto-refill, sort).
+- **Minimal UI & input hygiene:** Reuse native fonts/sprites/settings screens; prototype complex layouts in HTML before engine UI work; never leak UI text input into game shortcuts.
+- **Reference & license hygiene:** Public source ≠ open source. Check exact repo/file licenses before reusing reference mod code or assets; keep game DLLs out of git and release packages.
+- **Upstream PR etiquette:** When contributing to an external mod repo, match the maintainer's conventions and keep PRs tightly scoped; bank broader specs and meta-tooling in `qol-craft`.
+
+## Load References as Needed
+
+- [Multiplayer & authority decision checklist](references/architecture-checklist.md)
+- [Verification levels, pure-logic tests & co-op checklists](references/verification-and-evidence.md)
+- [New-game onboarding & assembly inspection protocol](references/game-onboarding.md)

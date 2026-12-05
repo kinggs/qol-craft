@@ -1,0 +1,14 @@
+# Local inspection & scratch artifacts (never commit decompiled code or game DLLs)
+.tmp/
+scratch/
+decompiled/
+*.dll
+*.pdb
+*.zip
+*.rmod
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vs/
+*.user

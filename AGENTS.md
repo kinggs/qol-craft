@@ -6,7 +6,7 @@ Read this before working in this repository. The rules in [`CONTRIBUTING.md`](CO
 
 `qol-craft` is an MIT-licensed, game-agnostic **knowledge base, curated Vanilla+ QoL catalog, multiplayer architecture guide, and reusable agent skill** for building clean, well-tested, co-op-first game mods.
 
-Each game's actual mod lives in its **own dedicated repository** (such as [`kinggs/raft-qol`](https://github.com/kinggs/raft-qol)) rather than inside a monorepo here. Do not add duplicate starter-project boilerplate or compiled mod binaries that will rot out of sync with real mods.
+Each game's actual mod lives in its **own dedicated repository** (holding all game-specific code, pure-logic tests, build/deploy scripts, and repo-local game skills) rather than inside a monorepo here. Do not add game-specific scripts, duplicate starter-project boilerplate, or compiled mod binaries to `qol-craft`.
 
 ## The Map
 
@@ -18,7 +18,6 @@ Each game's actual mod lives in its **own dedicated repository** (such as [`king
 | `playbook/engineering-playbook.md` | Cross-game mod engineering playbook (pure-logic linked tests, assembly inspection, verification claims, UI/license hygiene, Windows ↔ Linux/Proton co-op dev loop). |
 | `field-notes/raft-qol.md` | Concrete co-op engineering lessons harvested from `kinggs/raft-qol` (`fix/mp-correctness`). |
 | `.agents/skills/qol-mod-engineering/` | Reusable agent skill (`SKILL.md` + 3 focused `references/`) for auditing, designing, or onboarding a QoL mod in any game. |
-| `scripts/publish-raft-qol-dev.ps1` | Reference PowerShell helper for publishing rolling co-op dev builds to a GitHub prerelease. |
 | `CREDITS.md` | Attribution and explicit licence boundary for every external mod, game, and reference studied. |
 
 ## Non-Negotiable Invariants

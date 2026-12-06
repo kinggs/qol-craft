@@ -46,8 +46,8 @@ Rather than forcing one RPC style on every feature, `raft-qol` matched the patte
 - **Batched snapshots (`BeginBatch` / `EndBatch`):** Coalesces `BulkCraft` and multi-ingredient drains into one `Message_Storage_Close` per modified chest.
 - **Feature cross-talk suppression:** `QuickDeposit` increments `SmartInventory.Suppressed++` in a `try/finally` so depositing hotbar items never immediately pulls replacements back from the backpack; `SmartInventory` similarly defers refills via `removing++` during multi-slot `Inventory.RemoveItem` walks.
 
-### D. Rolling Co-op Deploy Script (`scripts/publish-raft-qol-dev.ps1`)
-- Stages build output outside `<Raft>\BepInEx\plugins\` so building while Raft is open never crashes on locked DLLs, stamps `branch @ sha (timestamp)`, zips it, and updates the rolling `dev-latest` GitHub prerelease so the Arch/Proton guest machine can update in seconds.
+### D. Rolling Co-op Deploy Script
+- In a co-op test loop, staging build output outside `<Raft>\BepInEx\plugins\` avoids Windows DLL lock failures while the game is open; stamping `branch @ sha (timestamp)` and clobber-uploading a rolling `dev-latest` GitHub prerelease lets the Arch/Proton guest machine pull a fresh build in seconds. (Each `<game>-qol` repo should own its own game-specific publish script.)
 
 ---
 
@@ -62,3 +62,5 @@ Rather than forcing one RPC style on every feature, `raft-qol` matched the patte
    - Co-op play immediately makes you wish for `[private]` chest opt-out and `Alt+Click` slot locking so you can keep personal gear safe during communal crafting and Quick Deposit.
 4. **AddItem stack-chunking gotcha (`QuickDeposit.cs:188-197`):**
    - Passing a count larger than `StackSize` into Raft's `chestInventory.AddItem` could create oversized stacks in empty chest slots; chunking one stack at a time (`Mathf.Min(want, stack)`) prevented silent stack corruption.
+5. **Storage-full visibility during Quick Deposit:**
+   - Raft's Quick Deposit currently reports `"Deposited X items into Y chests"` without flagging items that matched an existing chest which ran out of space. Greenfield mods should surface `BlockedByFull` items explicitly (`Full: Wood (18)`) as both a pocket reminder and a storage-expansion cue.

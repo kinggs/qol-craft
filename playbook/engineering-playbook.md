@@ -21,7 +21,7 @@ In C# / .NET (`tests/<Mod>.Tests/<Mod>.Tests.csproj`), link files directly inste
 ```
 
 **What belongs in pure logic:**
-- Inventory matching, strict-match deposit plans, partial-stack-first consumption order, hotbar/locked-slot filters.
+- Inventory matching, strict-match deposit plans returning explicit `{ Deposited, BlockedByFull, Unmatched }` outcomes, partial-stack-first consumption order, hotbar/locked-slot filters.
 - Multi-ingredient cost solvers (handling repeated items across cost entries, bulk-craft caps).
 - Input guards (pointer capture boundaries, hold-to-repeat timers, echo-gate state machines, no-shortcut sentinels).
 - Multiplayer protocol framing (`BinaryWriter`/`BinaryReader` round-trips), settle-window clocks, request-ID timeout/rejection state machines, and host-side parameter clamping.
@@ -78,7 +78,7 @@ Real co-op testing dies if shipping a test build to a second machine takes 10 ma
    ```text
    WINEDLLOVERRIDES="winhttp=n,b" %command%
    ```
-2. **One-command rolling dev publish:** Build locally (staging outside the live plugins folder if the game is currently open so Windows file locks don't fail the build), stamp `version.txt` with `branch @ short-sha (timestamp)`, zip the plugin folder, and clobber-upload to a rolling GitHub prerelease tag (`dev-latest`) via `gh release upload --clobber` (see [`scripts/publish-raft-qol-dev.ps1`](../scripts/publish-raft-qol-dev.ps1)).
+2. **One-command rolling dev publish (lives inside each `<game>-qol` repo):** Build locally (staging outside the live plugins folder if the game is currently open so Windows file locks don't fail the build), stamp `version.txt` with `branch @ short-sha (timestamp)`, zip the plugin folder, and clobber-upload to a rolling GitHub prerelease tag (`dev-latest`) via `gh release upload --clobber`.
 3. **One-command partner pull:** The Linux/Proton co-op machine pulls the rolling `dev-latest` zip straight into `BepInEx/plugins/` and prints `version.txt` so both machines verify build parity before launching.
 4. **Always inspect both logs:** Check `BepInEx/LogOutput.log` (or `Player.log`) on *both* host and guest after every co-op test pass.
 

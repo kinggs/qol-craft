@@ -6,7 +6,7 @@ Everything `qol-craft` builds on, learned from, or benchmarks against, with lice
 
 | Source | Author | Licence | What is in this repository |
 |---|---|---|---|
-| [upgrade-planner](https://github.com/rolfwessels/upgrade-planner) (*Oxygen Not Included*) | Rolf Wessels | MIT | **No source code copied.** Primary inspiration for our pure-logic linked-file test pattern, evidence-to-claim verification discipline, HTML UI prototyping, license hygiene, and modular repo-local agent skill layout. |
+| [upgrade-planner](https://github.com/rolfwessels/upgrade-planner) (*Oxygen Not Included*), plus [`init-stack`](https://github.com/rolfwessels/init-stack) & [`skillsync`](https://github.com/rolfwessels/skillsync) | Rolf Wessels | MIT | **No source code copied.** Primary inspiration for our pure-logic linked-file test pattern, evidence-to-claim verification discipline, HTML UI prototyping, license hygiene, modular repo-local agent skill layout, and future templating/skill-sync options. |
 | [raft-qol](https://github.com/red-socket/raft-qol) (*Raft*) | red-socket & contributors | GPL-3.0 | **No GPL source code copied.** Upstream mod on which our live co-op fork ([`kinggs/raft-qol`](https://github.com/kinggs/raft-qol), `fix/mp-correctness`, GPL-3.0) was tested; architectural lessons and high-level patterns are documented in [`field-notes/raft-qol.md`](field-notes/raft-qol.md). |
 
 ## UX & Multiplayer Architecture References

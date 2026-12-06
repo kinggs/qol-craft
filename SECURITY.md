@@ -6,10 +6,9 @@ Report security issues privately using GitHub's **Security** tab → **Report a 
 
 ## What counts as a security issue here
 
-This repository primarily holds documentation, design specs, and agent skills, plus small helper scripts under `scripts/`. Relevant security reports include:
+This repository holds documentation, design specs, and agent skills (no compiled binaries or game scripts). Relevant security reports include:
 
-- Unsafe command execution, path traversal, or archive extraction flaws in helper scripts (`scripts/`).
-- Accidental leaks of credentials, private keys, or personal data in commits or scripts.
+- Accidental leaks of credentials, private keys, or personal data in commits.
 - Prompt-injection or unsafe command recommendations inside `.agents/skills/`.
 
 Architectural disagreements, game-specific mod bugs, or missing multiplayer edge cases are normal issues — please open a public issue or PR for those.

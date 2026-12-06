@@ -4,7 +4,40 @@
 
 > A game-agnostic knowledge base, curated Vanilla+ QoL catalog, multiplayer architecture guide, and reusable AI agent skill for building clean, well-tested, co-op-first game mods.
 
-Rather than maintaining a monolithic multi-game repo or starter boilerplate that rots out of sync with real builds, **each game's mod lives in its own dedicated repository** and acts as a living reference implementation. `qol-craft` holds the durable cross-game thinking: what great QoL feels like, how to keep multiplayer rock-solid, and how to engineer mods with real tests and honest verification.
+Almost every survival and crafting game eventually hits the same wall: chests and inventories that get in the way of actually playing. After years of talking about it, building more Minecraft redstone sorting machines than anyone should admit, and almost starting our own QoL mods a dozen times, coding agents finally dropped the activation energy far enough to do it properly — not as throwaway hacks, but as clean, well-tested, co-op-first mods that respect the game's vanilla rules.
+
+What started with chests and storage widened into a curated Vanilla+ QoL catalog (storage, inventory flow, input ergonomics, HUD telemetry, and navigation), a multiplayer architecture guide forged in live co-op, and a reusable agent skill.
+
+---
+
+## Current Status: Stage 0 (Pre-Mod #1)
+
+**No greenfield mod has been built from `qol-craft` yet.** Everything here is distilled from two real pre-Stage-1 inputs:
+
+1. **Mod-engineering inspiration:** Rolf Wessels' [`upgrade-planner`](https://github.com/rolfwessels/upgrade-planner) (*Oxygen Not Included*) — pure-logic linked tests without game DLLs, verification-to-claim honesty, HTML UI prototyping, license hygiene, and modular repo-local agent skills.
+2. **Live multiplayer learnings:** Our fork of [`red-socket/raft-qol`](https://github.com/red-socket/raft-qol) ([`kinggs/raft-qol`](https://github.com/kinggs/raft-qol), branch `fix/mp-correctness`), where we added co-op multiplayer support and fixed edge-case bugs while playtesting live between a Windows host and an Arch Linux/Proton guest.
+
+**Next milestone:** Build **Mod #1** from scratch using `qol-craft` — targeting ***The Planet Crafter*** (Unity / Mono / BepInEx 5, 10-player co-op) — then harvest what worked and what broke back into `qol-craft`.
+
+---
+
+## How `qol-craft` Connects to Each Game Repo
+
+We intentionally keep a **strict split** rather than building a multi-game monorepo or premature template boilerplate before Mod #1 proves what is genuinely reusable:
+
+| Lives in `qol-craft` (Cross-Game) | Lives in `<game>-qol` (Per-Game Repo) |
+|---|---|
+| Curated Vanilla+ QoL catalog & UX invariants | Actual mod source code (pure logic + thin engine/Harmony integration) |
+| Cross-game multiplayer architecture patterns & tradeoffs | Independent pure-logic unit test project (`dotnet test` / `JUnit`) |
+| Mod engineering playbook & onboarding protocol | Build, package, local install, and co-op dev-publish scripts |
+| Harvested field notes (`field-notes/<game>.md`) | Game-specific `docs/Testing.md` (verified vs. untested matrix) & `docs/Research.md` |
+| Cross-game agent skill (`.agents/skills/qol-mod-engineering/`) | Game-specific repo-local skill (`.agents/skills/<game>-mod-development/`) with build-stamped quirks |
+
+**Workflow for starting Mod #1 (and future games):**
+1. Create a fresh `<game>-qol` repository.
+2. Point your coding agent at `qol-craft`'s [`qol-mod-engineering` skill](.agents/skills/qol-mod-engineering/SKILL.md) and [`game-onboarding.md`](.agents/skills/qol-mod-engineering/references/game-onboarding.md).
+3. Inspect the installed game's real assemblies, pick the specific QoL primitives from [`catalog/qol-catalog.md`](catalog/qol-catalog.md) that solve real friction in that game, and build incrementally (bootstrap → 1 feature + pure tests → live co-op sync → expand).
+4. Harvest reusable lessons back into `qol-craft/field-notes/<game>.md`. Once Mod #1 proves the layout, we can decide whether to extract a dedicated starter template (e.g., compatible with Rolf's [`init-stack`](https://github.com/rolfwessels/init-stack)) or sync the skill via [`skillsync`](https://github.com/rolfwessels/skillsync).
 
 ---
 
@@ -23,7 +56,6 @@ Every QoL feature is designed from day one for **real multiplayer play** (includ
 - Keep world-state mutations host/server-authoritative and race-safe.
 
 ### 3. Engineered Like Real Software
-Heavily inspired by Rolf Wessels' [`upgrade-planner`](https://github.com/rolfwessels/upgrade-planner) (*Oxygen Not Included*):
 - **Pure logic separated from engine hooks** and tested via fast unit tests without launching the game or shipping game DLLs.
 - **Explicit evidence limits:** compiling and passing unit tests proves logic, not UI layout, input focus, save/reload, or live co-op latency.
 - **Inspect real assemblies before patching** — never guess signatures, and keep decompiled artifacts out of repos and packages.
@@ -35,29 +67,28 @@ Heavily inspired by Rolf Wessels' [`upgrade-planner`](https://github.com/rolfwes
 
 | Path | Purpose |
 |---|---|
-| [`catalog/qol-catalog.md`](catalog/qol-catalog.md) | Curated cross-game Vanilla+ QoL catalog (`Storage`, `Inventory`, `Input`, `HUD`, `Navigation`), UX benchmarks (*Grounded*, *Terraria*, *Core Keeper*, *Factorio*, *Valheim*, *Minecraft*), and the Tier 1 vs. Tier 2 boundary. |
+| [`catalog/qol-catalog.md`](catalog/qol-catalog.md) | Curated cross-game Vanilla+ QoL catalog (`Storage`, `Inventory`, `Input`, `HUD`, `Navigation`), UX benchmarks (*Grounded*, *Terraria*, *Core Keeper*, *Factorio*, *Valheim*, *Minecraft*), storage-saturation feedback, and the Tier 1 vs. Tier 2 boundary. |
 | [`architecture/multiplayer-patterns.md`](architecture/multiplayer-patterns.md) | Comparative study of multiplayer-first modding architectures across 7 game ecosystems, messaging tradeoffs, transaction models, container locking/settle windows, vanilla-peer coexistence, and multiplayer testing. |
 | [`playbook/engineering-playbook.md`](playbook/engineering-playbook.md) | Cross-game mod engineering playbook combining `upgrade-planner` practices with our live Windows ↔ Linux/Proton co-op dev loop. |
-| [`field-notes/raft-qol.md`](field-notes/raft-qol.md) | Concrete lessons, commits, and architecture pointers harvested from live co-op work on `kinggs/raft-qol` (`fix/mp-correctness`). |
-| [`.agents/skills/qol-mod-engineering/`](.agents/skills/qol-mod-engineering/SKILL.md) | Reusable agent skill + focused reference checklists for auditing, designing, or bootstrapping a QoL mod in any game. |
-| [`scripts/publish-raft-qol-dev.ps1`](scripts/publish-raft-qol-dev.ps1) | Reference PowerShell helper for publishing rolling co-op dev builds to a GitHub prerelease. |
+| [`field-notes/raft-qol.md`](field-notes/raft-qol.md) | Concrete multiplayer lessons, commits, and pitfalls harvested from our co-op fork of `raft-qol`. |
+| [`.agents/skills/qol-mod-engineering/`](.agents/skills/qol-mod-engineering/SKILL.md) | Reusable agent skill + focused reference checklists for auditing, designing, or onboarding a QoL mod in any game. |
 
 ---
 
-## Living Reference Mods
+## Influences & Target Roadmap
 
-| Game | Repository / Branch | Engine & Loader | Status | Highlights |
-|---|---|---|---|---|
-| **Raft** | [`kinggs/raft-qol`](https://github.com/kinggs/raft-qol) (`fix/mp-correctness`, fork of `red-socket/raft-qol`) | Unity / Mono (`net472`, C# 7.3) — BepInEx 5 + RML | Active co-op testbed (Windows host ↔ Arch Linux/Proton guest) | Opt-in PlayFab `ModNet`, two-phase guest craft/deposit, optimistic build/refuel, vanilla echo-gated `HoldToFill`, 3s chest settle window. |
-| **Oxygen Not Included** *(Engineering Reference)* | [`rolfwessels/upgrade-planner`](https://github.com/rolfwessels/upgrade-planner) | Unity (`netstandard2.1`) — native `KMod.UserMod2` | Inspiration / engineering benchmark | Linked-file NUnit tests without game DLLs, repo-local agent skill, HTML UI prototyping, explicit verification checklists, strict license hygiene. |
-
-*Next greenfield target:* TBD from our co-op backlog (leading candidates: *Dinkum*, *The Planet Crafter*, *Valheim*, or *Minecraft Fabric* as a cross-engine proof).
+| Project | Role | Engine & Loader | Notes |
+|---|---|---|---|
+| [`rolfwessels/upgrade-planner`](https://github.com/rolfwessels/upgrade-planner) (*Oxygen Not Included*) | **Engineering inspiration** | Unity (`netstandard2.1`) — native `KMod.UserMod2` | Linked-file NUnit tests without game DLLs, repo-local agent skill, HTML UI prototyping, explicit verification checklists, strict license hygiene. |
+| [`kinggs/raft-qol`](https://github.com/kinggs/raft-qol) (`fix/mp-correctness`, fork of `red-socket/raft-qol`) | **Multiplayer learning ground** | Unity / Mono (`net472`, C# 7.3) — BepInEx 5 + RML | Upstream fork where we added opt-in PlayFab `ModNet`, two-phase guest craft/deposit, optimistic build/refuel, vanilla echo-gated `HoldToFill`, and a 3s chest settle window. |
+| ***The Planet Crafter*** *(planned)* | **Mod #1 (first greenfield build)** | Unity / Mono — BepInEx 5 (10-player co-op) | First mod built from scratch using `qol-craft` to validate the catalog, pure-logic test split, and co-op patterns end-to-end. |
 
 ---
 
 ## What This Is Not
 
 - **Not a downloadable game mod or monorepo of binaries.** Each game's mod lives in its own repo under its own build chain and licence.
+- **Not a template repository yet.** We are building Mod #1 first before deciding what (if anything) deserves extraction into a scaffoldable template.
 - **Not a collection of game DLLs, decompiled source, or proprietary assets.** Nothing proprietary is checked in here.
 - **Not a cheat/balance-overhaul guide.** Tier 1 QoL preserves vanilla game rules; anything that alters balance is explicitly walled off in Tier 2.
 
@@ -73,4 +104,4 @@ Contributions from people and coding agents are welcome under the same rules. Re
 
 [MIT](LICENSE). Copyright (c) 2026 Kenny Inggs and the `qol-craft` contributors. Third-party credits, influences, and licence boundaries are listed in [`CREDITS.md`](CREDITS.md).
 
-**Why MIT:** Anyone — mod authors, players, or coding agents working on any game — should be able to reuse these specs, checklists, skills, and helper scripts with zero licensing friction. No GPL or proprietary mod code is copied into this repository.
+**Why MIT:** Anyone — mod authors, players, or coding agents working on any game — should be able to reuse these specs, checklists, and skills with zero licensing friction. No GPL or proprietary mod code is copied into this repository.

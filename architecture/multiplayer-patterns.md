@@ -61,11 +61,13 @@ Across our research and live `raft-qol` implementation, **four distinct patterns
 
 1. **Piggyback Native Snapshots for World State:**
    Never invent a parallel chest-sync format when the game already has one (`Message_Storage_Close` in Raft, `NetMessage.SendData` in Terraria, vanilla `Container` sync in Minecraft). Custom packets should carry *mod intent* (tiny request/ack); **native messages should carry authoritative world state** so vanilla peers, late joiners, and game saves stay 100% consistent.
-2. **Opt-In Handshake for Vanilla-Peer Safety:**
-   When running over an open P2P/crossplay transport (like Raft's PlayFab), the **host must never initiate custom packets**. Modded clients send a single `Hello(protocolVersion)` (+ 1 retry) on world join; only after `HelloAck` does the client enable host-assisted features. Vanilla PC/console peers see zero unknown traffic.
-3. **Never Touch Open or Recently-Closed ("Settling") Containers:**
+2. **Opt-In Handshake + Build-Version Visibility:**
+   When running over an open P2P/crossplay transport (like Raft's PlayFab), the **host must never initiate custom packets**. Modded clients send a single `Hello(protocolVersion, displayVersion)` (+ 1 retry) on world join; only after `HelloAck(protocolVersion, displayVersion)` does the client enable host-assisted features. Vanilla PC/console peers see zero unknown traffic.
+   - **Never check `protocolVersion` alone:** two machines on the same wire protocol can still run different builds (e.g., an older guest silently ignoring new trailing payload fields). Exchange an auto-stamped `displayVersion` (`<semver>+b<commit-count>.<sha>`) in `Hello`/`HelloAck` with backward-safe EOF parsing, warn on mismatch, and show live build + sync/match state right at the top of the mod's in-game settings screen.
+3. **Never Touch Open or Recently-Closed ("Settling") Containers — With Causal Bypass for the Closer:**
    - An open chest's authoritative state often lives on the opener's machine until close. Skip it.
    - Watch for **duplicate close-packet storms** (e.g., Raft clients walking away from an open chest emit `Close` every frame until the host echoes back). Track remote opens and enforce a short **settle window** (e.g., `3s` after close) before automated chest drains/deposits touch that container.
+   - **Avoid self-inflicted lag via FIFO causal ordering:** if a mod's requests travel on the *same reliable, ordered channel* as vanilla `Close` packets and the client cannot invoke chest actions while the chest UI is open, receiving a request from the player who closed a container causally proves all of their earlier `Close` packets have already been applied on the host. Clearing the settle window *only for chests closed by that requester* (`SettleFor(requester)`) eliminates the 3s post-close lag for the closer while keeping other peers safely guarded.
 4. **Coalesce / Batch Multi-Action Snapshots:**
    Bulk craft (`Shift+Click` x10) or multi-ingredient pulls touching the same chest must batch dirtiness (`BeginBatch()` / `EndBatch()`) and emit **one snapshot per touched chest**, not one per ingredient iteration.
 5. **Validate & Clamp Everything on the Host:**

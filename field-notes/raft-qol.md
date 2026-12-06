@@ -18,6 +18,9 @@ Upstream `raft-qol` had an awesome 17-feature foundation, but almost every stora
 | `7e878b3` | *Add opt-in ModNet co-op protocol for guest storage and wheel lock* | Core `ModNet.cs` PlayFab transport + guest co-op for `CraftFromChests`, `QuickDeposit`, `BuildFromChests`, `SmartInventory` refill, and `WheelRecenter` lock toggle. |
 | `566a533` | *Add RefuelFromChests for grills, smelters, purifiers, pots and tanks* | Unified prompt check + fuel drain across `RemoveItem` (grills/smelters/pots) and `RemoveItemUses` (engines/tanks), with guest `RefuelDrainReq`. |
 | `be696f5` | *Remove unsafe block in ModNet for RML compatibility and show co-op sync toast* | Replaced `unsafe` pointer peek with `Marshal.ReadInt16`/`Marshal.Copy` + reflection for `PlayFabPlayer.EntityKey.Id` so RML's Roslyn 2.10 compiles cleanly. |
+| `3e0744b` | *Show full-chest feedback in QuickDeposit summary toast (host and guest)* | Computes `BlockedByFull` items across all nearby closed chests and reports `Chests full: Plank 18` / `Deposited 24 into 3 chests (full: Plank 18)` over both host and `QuickDepositRes`. |
+| `fa9f1c1` | *Add auto build stamp, ModNet version check, and live QoL tab status header* | MSBuild-generated `b<count>.<sha>` `AssemblyMetadata` stamp (RML-safe fallback), `DisplayVersion` exchange + mismatch warnings in `Hello`/`HelloAck`, and live `STATUS` rows at the top of the **QoL** Settings tab. |
+| `d1cd573` | *Clear chest settle window for the guest who closed it on reliable ModNet requests* | Added `NearbyChests.SettleFor(remote)` exploiting reliable FIFO ordering on `Channel_Game` so a guest editing a chest and immediately hitting `G` gets 0 ms settle lag while other peers remain guarded. |
 
 ---
 
@@ -62,5 +65,9 @@ Rather than forcing one RPC style on every feature, `raft-qol` matched the patte
    - Co-op play immediately makes you wish for `[private]` chest opt-out and `Alt+Click` slot locking so you can keep personal gear safe during communal crafting and Quick Deposit.
 4. **AddItem stack-chunking gotcha (`QuickDeposit.cs:188-197`):**
    - Passing a count larger than `StackSize` into Raft's `chestInventory.AddItem` could create oversized stacks in empty chest slots; chunking one stack at a time (`Mathf.Min(want, stack)`) prevented silent stack corruption.
-5. **Storage-full visibility during Quick Deposit:**
-   - Raft's Quick Deposit currently reports `"Deposited X items into Y chests"` without flagging items that matched an existing chest which ran out of space. Greenfield mods should surface `BlockedByFull` items explicitly (`Full: Wood (18)`) as both a pocket reminder and a storage-expansion cue.
+5. **Protocol version alone hid stale guest builds during co-op testing:**
+   - Because `Hello`/`HelloAck` initially checked only `ProtocolVersion == 1`, a guest running an older build still showed `"co-op sync active"` while silently ignoring newly added `QuickDepositRes` fields. Fixed in `fa9f1c1` by auto-stamping `0.1.1+b<N>.<sha>`, exchanging `DisplayVersion` in `Hello`/`HelloAck` with mismatch toasts, and adding a live `STATUS` header to the **QoL** Settings tab.
+6. **The 3-second remote-close settle window caused self-inflicted lag for guests:**
+   - When a guest edited a chest, closed it, and immediately hit `G`, the host treated them as a remote closer and skipped that chest for 3s (`"Nothing to deposit nearby"` until t = 3s). Fixed in `d1cd573` with `NearbyChests.SettleFor(remote)` — since `Message_Storage_Close` and `ModNet` share reliable FIFO `Channel_Game`, a request from the closer proves their close packets already arrived.
+7. **Windows zip backslash separators broke Linux `unzip && ...` chains:**
+   - .NET's `ZipFile.CreateFromDirectory` on Windows emitted `\` path separators, making Arch Linux `unzip` warn and exit `1`. Using explicit POSIX `/` entry names (`CreateEntryFromFile(..., "RaftQoL/RaftQoL.dll")`) fixed clean Linux extraction.

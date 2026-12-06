@@ -12,9 +12,9 @@ Ask in order:
 
 ## 2. Mandatory Safety Checks
 
-- [ ] **Vanilla-peer coexistence:** Does the host ever send custom packets to a peer that has not completed an opt-in `Hello`/`HelloAck` handshake? (Answer must be **No** on open P2P/crossplay transports.)
+- [ ] **Vanilla-peer coexistence & build parity:** Does the host ever send custom packets before an opt-in `Hello`/`HelloAck`? Do `Hello`/`HelloAck` exchange an auto-stamped `DisplayVersion` (not just `ProtocolVersion`) and surface version/sync status in-game?
 - [ ] **Host-side validation:** Does the host resolve proximity from the *sender's host-known position*, clamp client-supplied ranges/counts, and re-check item availability before mutating?
-- [ ] **Open & settling containers:** Are open chests skipped? If the game can emit trailing/duplicate close packets from remote peers, is a settle window enforced?
+- [ ] **Open & settling containers:** Are open chests skipped? If a remote-close settle window is enforced, does a reliable FIFO request from the closer clear the settle wait for their *own* closed chests so guests don't hit multi-second lag after editing a chest?
 - [ ] **Snapshot batching:** Do multi-step actions (bulk craft, multi-ingredient drains) coalesce into one native snapshot per modified container?
 - [ ] **In-flight & lifecycle resets:** Are pending request IDs, echo gates, settle maps, and `HostSupported` flags cleared on world unload, disconnect, mod disable, and request timeout (`~3s`)?
 - [ ] **Cross-feature suppression:** Can this feature accidentally trigger another feature's Harmony hook (e.g., Quick Deposit triggering auto-refill)? Guard with a `try/finally` suppression counter.

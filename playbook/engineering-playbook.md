@@ -78,9 +78,10 @@ Real co-op testing dies if shipping a test build to a second machine takes 10 ma
    ```text
    WINEDLLOVERRIDES="winhttp=n,b" %command%
    ```
-2. **One-command rolling dev publish (lives inside each `<game>-qol` repo):** Build locally (staging outside the live plugins folder if the game is currently open so Windows file locks don't fail the build), stamp `version.txt` with `branch @ short-sha (timestamp)`, zip the plugin folder, and clobber-upload to a rolling GitHub prerelease tag (`dev-latest`) via `gh release upload --clobber`.
-3. **One-command partner pull:** The Linux/Proton co-op machine pulls the rolling `dev-latest` zip straight into `BepInEx/plugins/` and prints `version.txt` so both machines verify build parity before launching.
-4. **Always inspect both logs:** Check `BepInEx/LogOutput.log` (or `Player.log`) on *both* host and guest after every co-op test pass.
+2. **Auto-stamp build numbers into the binary (zero manual bumps):** Emit a monotonic commit-count + short SHA (`b<count>.<sha>`) into an `obj/`-generated `AssemblyMetadata` attribute during build (excluded from git and runtime-source loaders, which fall back cleanly to semver). Exchange that exact `DisplayVersion` in the co-op handshake and surface both installed version and live host-match status at the top of the mod's in-game settings tab.
+3. **One-command rolling dev publish (lives inside each `<game>-qol` repo):** Build locally (staging outside the live plugins folder if the game is currently open so Windows file locks don't fail the build), stamp `version.txt`, zip the plugin folder **using explicit POSIX forward-slash (`/`) zip entry paths** (Windows `Compress-Archive` / `CreateFromDirectory` can emit `\` separators that make Linux `unzip` warn and exit `1`, breaking `&&` chains), and clobber-upload to a rolling GitHub prerelease tag (`dev-latest`) via `gh release upload --clobber`.
+4. **One-command partner pull:** The Linux/Proton co-op machine pulls the rolling `dev-latest` zip straight into `BepInEx/plugins/` and prints `version.txt` so both machines verify build parity before launching.
+5. **Always inspect both logs:** Check `BepInEx/LogOutput.log` (or `Player.log`) on *both* host and guest after every co-op test pass.
 
 ---
 

@@ -1,6 +1,6 @@
 # Curated Cross-Game QoL Catalog
 
-A game-agnostic catalog of high-value, rule-preserving QoL primitives to evaluate whenever entering a new survival, crafting, or sandbox game. Inspired by the cleanest vanilla implementations (*Grounded*, *Terraria*, *Core Keeper*, *Factorio*, *Abiotic Factor*, *Stardew Valley*) and iconic community mods (*Valheim*'s *AzuCraftyBoxes* / *QuickStackStore*, *Minecraft*'s *QuickStack & Craft* / *Quark*, and *Raft*'s *raft-qol*).
+A game-agnostic catalog of high-value, rule-preserving QoL primitives to evaluate whenever entering a new survival, crafting, factory-building, or automation game. Inspired by the cleanest vanilla implementations (*Grounded*, *Terraria*, *Core Keeper*, *Factorio*, *Satisfactory*, *Abiotic Factor*, *Stardew Valley*) and iconic community mods (*Oxygen Not Included*'s `upgrade-planner`, *Valheim*'s *AzuCraftyBoxes* / *QuickStackStore*, *Minecraft*'s *QuickStack & Craft* / *Quark*, and *Raft*'s *raft-qol*).
 
 ---
 
@@ -10,7 +10,7 @@ Before adding any feature to a game mod, classify it honestly:
 
 | Tier | Rule | Default | Examples |
 |---|---|---|---|
-| **Tier 1 — Vanilla+ Core** | **Zero game-rule changes.** Same recipes, costs, timers, yields, damage, drop rates, progression gates, and save compatibility. Only removes repetitive UI/inventory/input/telemetry friction. | **ON** (modular per-feature toggles) | Craft/build/refuel from nearby chests, quick deposit, restock, inventory sort, hold-to-repeat interact, look-at telemetry, compass/markers, steering recenter, sub-ingredient quick craft. |
+| **Tier 1 — Vanilla+ Core** | **Zero game-rule changes.** Same recipes, costs, timers, yields, damage, drop rates, progression gates, and save compatibility. Only removes repetitive UI/inventory/building/input/telemetry friction. | **ON** (modular per-feature toggles) | Craft/build/refuel from nearby chests, quick deposit, restock, inventory sort, area upgrade planners (using normal materials & labor), drag/line build, blueprint UX polish, hold-to-repeat interact, look-at telemetry, compass/markers, steering recenter, sub-ingredient quick craft. |
 | **Tier 2 — Comfort / Relaxed** | **Alters convenience/rules** (balance, progression, or inventory automation beyond pure UI friction). Must be clearly walled off in settings/presets and never bundled into Vanilla+. | **OFF** | Keep inventory on death, 100% build refund, faster gathering tools, boosted engines/sails, auto-refill hand from chests, cross-map "magic" storage. |
 
 **Save-Safety Invariant (Both Tiers):** Prefer **zero custom serialized data** in world saves. Uninstalling the mod must leave existing worlds cleanly loadable in vanilla.
@@ -24,7 +24,8 @@ Before adding any feature to a game mod, classify it honestly:
 | **Grounded** | Hot Deposit (`N`), radius pull for blueprints & benches, per-item un-depositable toggle | Stand in your storage hub, press one key, and move on. Blueprints pull from chests/pallets just like crafting benches. |
 | **Terraria** | Flying-item deposit trails, `Alt+Click` slot favoriting, Restock button | **Spatial confirmation** beats silent disappearance. Seeing where items flew + locking tools eliminates inventory anxiety. |
 | **Core Keeper** | Strict-match quick stack (`Q`), crisp grid & fast sort (`R`) | Never pollute empty chests by default; honor player-curated storage organization. |
-| **Factorio** | Personal logistics thresholds ("always keep N in pocket") | Returning to base should both **push loot out** and **top off essentials**. |
+| **Factorio / ONI (`upgrade-planner`)** | Personal logistics thresholds, area Upgrade Planner, blueprint ghost workflows | Returning to base should both **push loot out** and **top off essentials**; upgrading/rebuilding should drag over an area and queue **normal materials and labor** (never free/instant swaps) while preserving existing connections and orientation. |
+| **Satisfactory** | Zoop (line drag-build) & Blueprint Designer | Turning 20 identical clicks into one drag (still spending exact vanilla materials) eliminates carpal tunnel without changing balance. |
 | **Valheim Mods** (*AzuCraftyBoxes*, *QuickStackStore*) | Combined `Inventory + Chests` recipe counts, container exclusion/reservation | Crafting UI must show honest combined totals, and players need a way to exclude personal/trophy chests in co-op. |
 | **Minecraft Mods** (*QuickStack & Craft*, *Quark*) | Quick Stack + Restock pair, hotbar immunity, locked slots | Minimal keybinds (1–2 keys total) cover 90% of base chores without cluttering the HUD. |
 
@@ -50,21 +51,28 @@ Before adding any feature to a game mod, classify it honestly:
 | `INV-3` | **Return Empty Containers** | Crafting/cooking with bottles, buckets, or bowls deletes or misplaces the container when inventory is tight. | Route returned containers back cleanly without overwriting slots or breaking vanilla recipes. |
 | `INV-4` | **Loot Routing (Backpack-First)** | Picked-up raw materials cluttering empty hotbar slots during exploration. | Route plain stackable raw materials into backpack first; keep tools, weapons, consumables, and placeables eligible for hotbar. *(Evaluate per game whether Tier 1 or Tier 2.)* |
 
-### C. Input & Interaction Ergonomics
+### C. Building, Upgrading & Blueprinting Ergonomics
+| ID | Primitive | Player Problem Solved | UX & Edge-Case Invariants |
+|---|---|---|---|
+| `BLD-1` | **Area / Batch Upgrade Planner** | Tediously tearing down and replacing wires, belts, pipes, walls, or foundations one tile at a time when unlocking a higher tier. | Directly inspired by Factorio's Upgrade Planner and Rolf's ONI `upgrade-planner`. Choose "replace X with Y" (+ target material), select an area, and **queue normal in-game replacement/construction** respecting full material costs, labor, research/unlocks, priority, and cancellation. Preserve original geometry, orientation, and network connectivity (never accidentally bridge intentionally separate circuits). Deduplicate multi-tile structures (bridges/machines). |
+| `BLD-2` | **Line / Grid Drag-Build ("Zoop")** | Clicking 30 times to place a straight row of foundations, walls, fences, nets, pipes, or crop plots. | Preview exact ghost count and combined cost (`inventory + nearby chests`); place via the game's normal placement & validation path; stop cleanly on blocked tiles or depleted stock. Zero custom save state. |
+| `BLD-3` | **Blueprint & Copy-Paste Ergonomics** | Rebuilding repeated factory modules, storage walls, or base layouts by hand — or wrestling with clunky native blueprint tools. | **Prefer enhancing native ghost/blueprint systems first** (material swap inside blueprints, missing-ingredient shopping list, pull-from-nearby-chests for ghost fulfillment, cleaner rotate/mirror/snap). **Greenfield caution:** building a full blueprint system from scratch in a game *without* native ghosts (e.g., *Raft*, *Valheim*) is high-complexity — it introduces custom ghost rendering, structural-support validation, multiplayer ghost sync, undo/cancel state, and often breaks the **zero custom save data** invariant. Prefer `BLD-1` / `BLD-2` first unless the base game already supports ghost construction orders. |
+
+### D. Input & Interaction Ergonomics
 | ID | Primitive | Player Problem Solved | UX & Edge-Case Invariants |
 |---|---|---|---|
 | `INP-1` | **Hold-to-Repeat Interact** | Spamming `E` 40 times to fill tanks, load smelters, harvest plots, or collect cooked stacks. | Configurable hold delay + repeat interval; stops immediately on release or look-away. **In multiplayer:** gate repeats on the host's vanilla echo so latency never double-spends (zero custom packets required). |
 | `INP-2` | **Bulk Craft Modifiers** | Clicking "Craft" 20 times for ropes, planks, or ingots. | Standard `Shift` (+5) / `Ctrl` (+10 or max) modifiers; batch chest sync snapshots into one push per touched chest rather than N snapshots. |
 | `INP-3` | **Input Focus & Shortcut Hygiene** | Mod UI stealing movement keys, leaking typed letters into game hotkeys, or firing world drags through UI panels. | Separate UI pointer capture from world input; avoid text-search fields unless game shortcut suppression is verified in-game; `Esc` / right-click closes nested pickers before exiting the screen. |
 
-### D. HUD & World Telemetry
+### E. HUD & World Telemetry
 | ID | Primitive | Player Problem Solved | UX & Edge-Case Invariants |
 |---|---|---|---|
 | `HUD-1` | **Look-At Container & Machine Telemetry** | Opening chests/smelters/crops just to check fill level, cook timer, fuel remaining, or growth %. | Minimal, native-styled hover readout. Scales cleanly with UI scale/resolution and non-ASCII/localized item names. |
 | `HUD-2` | **Rich Item Tooltips** | Guessing stack size, durability, fuel value, hunger/thirst yield, or chest stock. | Append concise facts to existing tooltips; never bloat or cover the item grid. |
 | `HUD-3` | **Lightweight Orientation / Compass** | Getting disoriented without opening a map or spamming waypoints. | Native-feeling compass strip or subtle directional markers when a game's vanilla navigation is unnecessarily opaque. |
 
-### E. Vehicle, Base & Navigation Controls
+### F. Vehicle, Base & Navigation Controls
 | ID | Primitive | Player Problem Solved | UX & Edge-Case Invariants |
 |---|---|---|---|
 | `NAV-1` | **Steering / Control Ergonomics** | Fighting awkward steering wheels, anchors, or multi-switch base systems (e.g., Raft's wheel recenter + lock key, toggle all engines/sails). | Keep control state host-authoritative via native messages; let guests toggle locks or switches safely when host supports it. |

@@ -13,7 +13,7 @@ Each game's actual mod lives in its **own dedicated repository** (holding all ga
 | Path | What it holds |
 |---|---|
 | `README.md` | Project overview, Two-Tier Vanilla+ boundary, repo map, living mod index, and licence summary. |
-| `catalog/qol-catalog.md` | Curated cross-game QoL primitives (`Storage`, `Inventory`, `Input`, `HUD`, `Navigation`), UX benchmarks, and Tier 1 (Vanilla+) vs. Tier 2 (Comfort) boundary. |
+| `catalog/qol-catalog.md` | Curated cross-game QoL primitives (`Storage`, `Inventory`, `Building & Upgrading`, `Input`, `HUD`, `Navigation`), UX benchmarks, and Tier 1 (Vanilla+) vs. Tier 2 (Comfort) boundary. |
 | `architecture/multiplayer-patterns.md` | Comparative study of 7 multiplayer modding ecosystems, the 4 transaction patterns, contention/sync invariants, and 3-layer verification. |
 | `playbook/engineering-playbook.md` | Cross-game mod engineering playbook (pure-logic linked tests, assembly inspection, verification claims, UI/license hygiene, Windows ↔ Linux/Proton co-op dev loop). |
 | `field-notes/raft-qol.md` | Concrete co-op engineering lessons harvested from `kinggs/raft-qol` (`fix/mp-correctness`). |

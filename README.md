@@ -2,11 +2,11 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> A game-agnostic knowledge base, curated Vanilla+ QoL catalog, multiplayer architecture guide, and reusable AI agent skill for building clean, well-tested, co-op-first game mods.
+> A game-agnostic knowledge base, curated Vanilla+ QoL catalog, multiplayer architecture guide, and reusable AI agent skill for building clean, well-tested, co-op-first game mods across survival, crafting, factory-building, and automation games.
 
-Almost every survival and crafting game eventually hits the same wall: chests and inventories that get in the way of actually playing. After years of talking about it, building more Minecraft redstone sorting machines than anyone should admit, and almost starting our own QoL mods a dozen times, coding agents finally dropped the activation energy far enough to do it properly — not as throwaway hacks, but as clean, well-tested, co-op-first mods that respect the game's vanilla rules.
+Almost every survival, crafting, or factory game eventually hits the same wall: chests, inventories, and repetitive base-building chores that get in the way of actually playing. After years of talking about it, building more Minecraft redstone sorting machines than anyone should admit, and almost starting our own QoL mods a dozen times, coding agents finally dropped the activation energy far enough to do it properly — not as throwaway hacks, but as clean, well-tested, co-op-first mods that respect the game's vanilla rules.
 
-What started with chests and storage widened into a curated Vanilla+ QoL catalog (storage, inventory flow, input ergonomics, HUD telemetry, and navigation), a multiplayer architecture guide forged in live co-op, and a reusable agent skill.
+What started with chests and storage widened into a curated Vanilla+ QoL catalog (storage, inventory flow, building/upgrading/blueprinting ergonomics, input, HUD telemetry, and navigation), a multiplayer architecture guide forged in live co-op, and a reusable agent skill.
 
 ---
 
@@ -67,7 +67,7 @@ Every QoL feature is designed from day one for **real multiplayer play** (includ
 
 | Path | Purpose |
 |---|---|
-| [`catalog/qol-catalog.md`](catalog/qol-catalog.md) | Curated cross-game Vanilla+ QoL catalog (`Storage`, `Inventory`, `Input`, `HUD`, `Navigation`), UX benchmarks (*Grounded*, *Terraria*, *Core Keeper*, *Factorio*, *Valheim*, *Minecraft*), storage-saturation feedback, and the Tier 1 vs. Tier 2 boundary. |
+| [`catalog/qol-catalog.md`](catalog/qol-catalog.md) | Curated cross-game Vanilla+ QoL catalog (`Storage`, `Inventory`, `Building & Upgrading`, `Input`, `HUD`, `Navigation`), UX benchmarks (*Grounded*, *Terraria*, *Core Keeper*, *Factorio*, *ONI*, *Valheim*, *Minecraft*), storage-saturation feedback, and the Tier 1 vs. Tier 2 boundary. |
 | [`architecture/multiplayer-patterns.md`](architecture/multiplayer-patterns.md) | Comparative study of multiplayer-first modding architectures across 7 game ecosystems, messaging tradeoffs, transaction models, container locking/settle windows, vanilla-peer coexistence, and multiplayer testing. |
 | [`playbook/engineering-playbook.md`](playbook/engineering-playbook.md) | Cross-game mod engineering playbook combining `upgrade-planner` practices with our live Windows ↔ Linux/Proton co-op dev loop. |
 | [`field-notes/raft-qol.md`](field-notes/raft-qol.md) | Concrete multiplayer lessons, commits, and pitfalls harvested from our co-op fork of `raft-qol`. |

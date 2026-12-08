@@ -39,6 +39,12 @@ We intentionally keep a **strict split** rather than building a multi-game monor
 3. Inspect the installed game, load the minimal mod, then exercise the first feature through its native entry point, linked logic tests and live co-op.
 4. Harvest reusable findings into the field notes. Extract shared test, CI and packaging setup after a second project uses it successfully. Revisit skill syncing when the destination supports Codex and preserves the reference links.
 
+### Example kickoff prompt
+
+Open a session in the dedicated game repo. For another game, change the title and optionally name the chore you want to remove.
+
+> Build the first playable Vanilla+ QoL mod for **The Planet Crafter** in this repo. Read the README and follow the `qol-mod-engineering` skill in `../qol-craft` (or `kinggs/qol-craft` on GitHub). Use the game's agreed milestone if there is one. Ask me only about decisions that depend on how I play. Implement, package and try the feature, then tell me how to run it and what you verified.
+
 ---
 
 ## Core Philosophy

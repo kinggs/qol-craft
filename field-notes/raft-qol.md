@@ -52,7 +52,7 @@ Rather than forcing one RPC style on every feature, `raft-qol` matched the patte
 - **Feature cross-talk suppression:** `QuickDeposit` increments `SmartInventory.Suppressed++` in a `try/finally` so depositing hotbar items never immediately pulls replacements back from the backpack; `SmartInventory` similarly defers refills via `removing++` during multi-slot `Inventory.RemoveItem` walks.
 
 ### D. Rolling Co-op Deploy Script
-- In a co-op test loop, staging build output outside `<Raft>\BepInEx\plugins\` avoids Windows DLL lock failures while the game is open; stamping `branch @ sha (timestamp)` and clobber-uploading a rolling `dev-latest` GitHub prerelease lets the Arch/Proton guest machine pull a fresh build in seconds. (Each `<game>-qol` repo should own its own game-specific publish script.)
+- In a co-op test loop, staging build output outside `<Raft>\BepInEx\plugins\` avoids Windows DLL lock failures while the game is open; stamping `branch @ sha (timestamp)` and clobber-uploading a rolling `dev-latest` GitHub prerelease lets the Arch/Proton guest machine pull a fresh build in seconds. (Each `qol-craft-<game>` repo should own its own game-specific publish script.)
 
 ---
 

@@ -1,6 +1,12 @@
 # Onboarding a New Game Mod Repo
 
-Use this sequence when starting a fresh `qol-craft` mod repository for a new game.
+Use this sequence when starting a fresh `qol-craft-<game>` mod repository for a new game.
+
+## 0. Verify the Destination Repository
+
+1. **Confirm you are NOT inside `qol-craft`.** If the current working directory is the `qol-craft` knowledge-base repo, stop immediately before creating any files and instruct the user to create and open a dedicated `qol-craft-<game>` git repository outside `qol-craft`.
+2. **Use the isolated naming convention.** Greenfield mods use `qol-craft-<game>` (for example, `qol-craft-planet-crafter`) so they do not collide with existing `<game>-qol` mods. Upstream forks keep their upstream name.
+3. **Work locally first.** Ensure the destination directory is initialized as a local git repository (`git init` if needed). Do not create a GitHub repo or push to a remote until the user asks to publish to their own account.
 
 ## Choose the first playable action
 
@@ -17,7 +23,7 @@ Write down one player action, its visible result and the vanilla rule it must pr
    - Keep decompiled output outside the repo (e.g., `%TEMP%/<game>-inspect`).
 
 ## 2. Minimal Repo Skeleton
-Create a dedicated game repo. Pin one onboarding link to the shared skill at a full commit and keep game-specific instructions local.
+In the dedicated `qol-craft-<game>` repo, pin one onboarding link to the shared skill at a full commit and keep game-specific instructions local.
 - `src/` — Mod code, split cleanly between pure logic and thin engine/Harmony/loader integration.
 - `tests/` — Independent pure-logic test project linking production pure-C#/Java files with zero game DLLs.
 - `docs/` — Product scope/brief, `Development.md` (build/override/install/log paths), `Testing.md` (checklist + explicit verification status), and `Research.md` (reference mods + license notes).

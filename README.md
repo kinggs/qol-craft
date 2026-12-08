@@ -25,7 +25,7 @@ What started with chests and storage widened into a curated Vanilla+ QoL catalog
 
 We intentionally keep a **strict split** rather than building a multi-game monorepo or premature template boilerplate before Mod #1 proves what is genuinely reusable:
 
-| Lives in `qol-craft` (Cross-Game) | Lives in `<game>-qol` (Per-Game Repo) |
+| Lives in `qol-craft` (Cross-Game) | Lives in `qol-craft-<game>` (Per-Game Repo) |
 |---|---|
 | Curated Vanilla+ QoL catalog & UX invariants | Actual mod source code (pure logic + thin engine/Harmony integration) |
 | Cross-game multiplayer architecture patterns & tradeoffs | Independent pure-logic unit test project (`dotnet test` / `JUnit`) |
@@ -33,17 +33,26 @@ We intentionally keep a **strict split** rather than building a multi-game monor
 | Harvested field notes (`field-notes/<game>.md`) | Game-specific `docs/Testing.md` (verified vs. untested matrix) & `docs/Research.md` |
 | Cross-game agent skill (`.agents/skills/qol-mod-engineering/`) | Game-specific repo-local skill (`.agents/skills/<game>-mod-development/`) with build-stamped quirks |
 
+Greenfield mods use the `qol-craft-<game>` naming convention (for example, `qol-craft-planet-crafter`) to avoid colliding with existing `<game>-qol` community mods. Upstream forks keep their upstream name.
+
 **Workflow for starting Mod #1 (and future games):**
-1. Create a fresh `<game>-qol` repository.
-2. Put one onboarding link in the game repo pointing to the [engineering skill](.agents/skills/qol-mod-engineering/SKILL.md) at the chosen full `qol-craft` commit on GitHub. Its relative links then resolve within that revision. Keep build-specific findings in the game repo's own skill.
-3. Inspect the installed game, load the minimal mod, then exercise the first feature through its native entry point, linked logic tests and live co-op.
-4. Harvest reusable findings into the field notes. Extract shared test, CI and packaging setup after a second project uses it successfully. Revisit skill syncing when the destination supports Codex and preserves the reference links.
+1. Create a fresh local `qol-craft-<game>` git repository **outside `qol-craft`** (typically as a sibling directory) — never build a game mod inside `qol-craft`:
+   ```bash
+   # From the parent directory that holds qol-craft (not inside qol-craft)
+   mkdir qol-craft-planet-crafter && cd qol-craft-planet-crafter
+   git init
+   ```
+   Work locally until ready, then publish to your own GitHub account when you want to share it or push dev releases.
+2. Open your coding-agent session **inside that new `qol-craft-<game>` directory** and use the kickoff prompt below.
+3. Put one onboarding link in the game repo pointing to the [engineering skill](.agents/skills/qol-mod-engineering/SKILL.md) at the chosen full `qol-craft` commit on GitHub. Its relative links then resolve within that revision. Keep build-specific findings in the game repo's own skill.
+4. Inspect the installed game, load the minimal mod, then exercise the first feature through its native entry point, linked logic tests and live co-op.
+5. Harvest reusable findings into the field notes. Extract shared test, CI and packaging setup after a second project uses it successfully. Revisit skill syncing when the destination supports Codex and preserves the reference links.
 
 ### Example kickoff prompt
 
-Open a session in the dedicated game repo. For another game, change the title and optionally name the chore you want to remove.
+Open a session inside the new `qol-craft-<game>` repo (never inside `qol-craft`). For another game, change the title and optionally name the chore you want to remove.
 
-> Build the first playable Vanilla+ QoL mod for **The Planet Crafter** in this repo. Read the README and follow the `qol-mod-engineering` skill in `../qol-craft` (or `kinggs/qol-craft` on GitHub). Use the game's agreed milestone if there is one. Ask me only about decisions that depend on how I play. Implement, package and try the feature, then tell me how to run it and what you verified.
+> Build the first playable Vanilla+ QoL mod for **The Planet Crafter** in this dedicated game repo. Follow the `qol-mod-engineering` skill and README in `../qol-craft` (or `kinggs/qol-craft` on GitHub), using the game's agreed milestone if there is one. Ask me only about decisions that depend on how I play. Implement, package and try the feature, then tell me how to run it and what you verified.
 
 ---
 

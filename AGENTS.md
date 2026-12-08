@@ -8,7 +8,7 @@ Read this before working in this repository. The rules in [`CONTRIBUTING.md`](CO
 
 `qol-craft` is an MIT-licensed, game-agnostic **knowledge base, curated Vanilla+ QoL catalog, multiplayer architecture guide, and reusable agent skill** for building clean, well-tested, co-op-first game mods.
 
-Each game's actual mod lives in its **own dedicated repository** (holding all game-specific code, pure-logic tests, build/deploy scripts, and repo-local game skills) rather than inside a monorepo here. Do not add game-specific scripts, duplicate starter-project boilerplate, or compiled mod binaries to `qol-craft`.
+Each game's actual mod lives in its **own dedicated repository** (named `qol-craft-<game>`, e.g., `qol-craft-planet-crafter`, holding all game-specific code, pure-logic tests, build/deploy scripts, and repo-local game skills) rather than inside a monorepo here. Do not add game-specific mod code, scripts, duplicate starter-project boilerplate, or compiled mod binaries to `qol-craft`. If asked to build or scaffold a game mod while the session is opened inside `qol-craft`, stop before writing files and direct the user to create and open a separate `qol-craft-<game>` git repository outside `qol-craft`.
 
 ## The Map
 
@@ -29,3 +29,4 @@ Each game's actual mod lives in its **own dedicated repository** (holding all ga
 3. **Keep the skill lean (anti-rot):** Keep `.agents/skills/qol-mod-engineering/` focused on durable workflows and checklists. Do not duplicate volatile version numbers, test counts, or full source listings inside the skill; link to canonical docs instead.
 4. **Preserve the Two-Tier Boundary:** Keep Tier 1 (Vanilla+ Core: zero game-rule/balance/save changes) cleanly separated from Tier 2 (Comfort / Relaxed, opt-in off by default) across all docs.
 5. **Be honest about evidence:** When adding field notes or multiplayer claims, distinguish what was verified in live two-machine co-op vs. solo smoke vs. static inspection vs. researched from docs.
+6. **No game mods inside `qol-craft`:** Refuse to scaffold or write game-specific mod source, project files, or build scripts inside this repository. Mod builds belong in a dedicated local `qol-craft-<game>` repository outside `qol-craft`.

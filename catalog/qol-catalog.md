@@ -39,9 +39,17 @@ Before adding any feature to a game mod, classify it honestly:
 | `STO-1` | **Craft from Nearby Chests** | Digging through 10 chests before crafting a recipe (and sub-ingredients). | Show combined `inventory + nearby chests` counts in recipe UI. Consume player inventory first (partial stacks before full), then open chest, then nearby closed chests nearest-first. Respect range radius. |
 | `STO-2` | **Build / Repair / Upgrade from Chests** | Hauling wood/nails/stone back and forth while building or repairing a base. | Ghost/preview affordability matches actual pullable pool. Handle partial refunds safely. Skip chests currently open by another player. |
 | `STO-3` | **Refuel / Load Stations from Chests** | Carrying fuel/raw ore/planks to grills, smelters, engines, purifiers, or furnaces. | Prompt availability check and actual consumption must agree. Never consume durable tools/containers unintentionally. |
-| `STO-4` | **Quick Deposit (Stack to Nearby)** | Manually opening every chest to dump matching loot after an expedition — and spotting full storage before it silently clogs your backpack. | **Strict match by default** (only chests already holding that item type). Top off partial stacks first, then empty slots in matching chests. Protect hotbar, equipped gear, and durable/tool items by default. Classify every non-protected backpack item into **three explicit outcomes** (`Deposited`, `BlockedByFull`, `Unmatched`) and surface full-storage blockers clearly (e.g., `"Deposited 37 items (4 chests) · Full: Wood (18), Plastic (6)"` + optional distinct audio/slot cue) so the player knows both what stayed in their pockets *and* which storage needs expansion or processing. |
+| `STO-4` | **Quick Deposit (Stack to Nearby)** | Manually opening every chest to dump matching loot after an expedition — and spotting full storage before it silently clogs your backpack. | Use accessible communal storage already holding the item. Fill partial stacks first, then empty slots in matching lockers. Protect hotbar, equipped gear, tools and locked slots. See the deposit checks below. |
 | `STO-5` | **Restock / Top-Off** | Forgetting to refill arrows, food, torches, or building blocks before leaving base. | Optional sibling key/modifier to `STO-4`: pulls matching items from nearby chests *only* up to the stack cap of stacks already in your inventory. Never fills empty inventory slots. |
 | `STO-6` | **Per-Chest Exclusion (Co-op Hygiene)** | Teammate's crafting drains your personal gear or trophy chest. | Lightweight opt-out (e.g., chest name tag/prefix like `[private]` or toggle) that excludes a container from communal `STO-1`–`STO-5` without storing custom save formats. |
+
+**Quick Deposit acceptance checks**
+
+- From the player's host-known position, enforce vanilla reach, wall interaction and progression rules. Skip private and locked storage. A matching communal locker needs no destination marker.
+- Account for each eligible unit once. Report deposited units and destinations. For units left over, distinguish matching storage temporarily busy, matching storage full, and no eligible match. If 7 of 10 iron fit and all remaining matching lockers are full, report 7 deposited and 3 blocked by full storage. Protected items stay in their slots.
+- Apply the host's enabled features, eligible containers, transfer limits and maximum reach. A guest may shorten reach and choose controls and feedback.
+
+**Chest-funded actions in Tier 1.** Require full vanilla payment before building or adding fuel. A hook that places the block first and drains whatever stock remains later cannot qualify.
 
 ### B. Inventory & Item Ergonomics
 | ID | Primitive | Player Problem Solved | UX & Edge-Case Invariants |
@@ -61,7 +69,7 @@ Before adding any feature to a game mod, classify it honestly:
 ### D. Input & Interaction Ergonomics
 | ID | Primitive | Player Problem Solved | UX & Edge-Case Invariants |
 |---|---|---|---|
-| `INP-1` | **Hold-to-Repeat Interact** | Spamming `E` 40 times to fill tanks, load smelters, harvest plots, or collect cooked stacks. | Configurable hold delay + repeat interval; stops immediately on release or look-away. **In multiplayer:** gate repeats on the host's vanilla echo so latency never double-spends (zero custom packets required). |
+| `INP-1` | **Hold-to-Repeat Interact** | Spamming `E` 40 times to fill tanks, load smelters, harvest plots, or collect cooked stacks. | Configurable hold delay + repeat interval; stops immediately on release or look-away. **In multiplayer:** verify that the vanilla echo confirms the pending interaction, including after a target switch or re-press. |
 | `INP-2` | **Bulk Craft Modifiers** | Clicking "Craft" 20 times for ropes, planks, or ingots. | Standard `Shift` (+5) / `Ctrl` (+10 or max) modifiers; batch chest sync snapshots into one push per touched chest rather than N snapshots. |
 | `INP-3` | **Input Focus & Shortcut Hygiene** | Mod UI stealing movement keys, leaking typed letters into game hotkeys, or firing world drags through UI panels. | Separate UI pointer capture from world input; avoid text-search fields unless game shortcut suppression is verified in-game; `Esc` / right-click closes nested pickers before exiting the screen. |
 
@@ -93,6 +101,6 @@ Examples that **change game rules or progression** and must live behind an expli
 
 1. **Minimal Keybinds:** Aim for ≤ 2 new hotkeys across an entire QoL mod; prefer native UI buttons and automatic context hooks.
 2. **Native Look & Feel:** Reuse the game's existing fonts, sprites, sound cues, and Settings/Options screen rather than bolting on foreign IMGUI overlays.
-3. **Actionable Storage-Saturation Feedback:** Never stay silent when matching storage is full. Quick Deposit and automated routing must distinguish *deposited cleanly* from *blocked because matching chests are full* (naming the overflowing items/counts so it acts as a prompt to expand storage or process materials) vs. *no matching chest in range*.
+3. **Actionable Storage-Saturation Feedback:** Never stay silent when matching storage is full. Quick Deposit and automated routing must distinguish *deposited cleanly* from *blocked because matching chests are full* (naming the overflowing items/counts so it acts as a prompt to expand storage or process materials) from *temporarily busy* and *no accessible matching chest*.
 4. **Zero Silent Failures in Co-op:** If a guest tries a host-authoritative feature on a vanilla host, fail gracefully with a single clear toast (`"Quick deposit requires the host to have <Mod>"`) — never silently corrupt local state.
 5. **Honest Defaults:** Safe defaults out of the box (hotbar protected, strict chest matching, Tier 2 off).

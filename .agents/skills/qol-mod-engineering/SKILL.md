@@ -19,14 +19,14 @@ Use this skill when designing, auditing, or building a QoL mod grounded in the `
    - Trace the full vanilla lifecycle: input/UI check → state mutation → network broadcast → cleanup → save/reload.
 3. **Choose the lightest safe multiplayer architecture.**
    - Follow [`references/architecture-checklist.md`](references/architecture-checklist.md) and [`architecture/multiplayer-patterns.md`](../../../architecture/multiplayer-patterns.md).
-   - Prefer zero-custom-packet vanilla echo gating → two-phase host-authoritative request/commit → optimistic local + host reconcile (only for strictly synchronous vanilla hooks).
-   - Piggyback native container snapshots for world state; keep custom protocols opt-in so vanilla peers see zero unexpected traffic.
+   - Trace both sides of a native inventory transfer. Where ownership is split, require reservations, replay-safe operation IDs and reconnect recovery before enabling guest transfers. Require full payment before a Tier 1 build or refuel takes effect.
+   - Verify native snapshot ordering across close and reopen. Keep custom messages opt-in and verify vanilla-peer coexistence in a mixed session.
 4. **Separate pure logic from engine integration.**
    - Place deterministic planners, matchers, cost solvers, input/echo state machines, settle-window clocks, and binary serializers in plain source files with zero engine imports.
    - Link those exact source files into an independent test project (`dotnet test` / `JUnit`) that runs in milliseconds without game binaries.
 5. **Match verification to the claim.**
    - Follow [`references/verification-and-evidence.md`](references/verification-and-evidence.md).
-   - State explicitly what was verified (build, pure tests, reflection/IL check, solo smoke, live two-machine co-op) and what remains unverified.
+   - Record the build, roles and scenarios exercised. A contention-safety claim requires a live host plus two guests competing for the last item or slot.
 
 ## Non-Negotiable Invariants
 

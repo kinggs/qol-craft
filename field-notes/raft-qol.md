@@ -8,6 +8,8 @@ Upstream `raft-qol` had an awesome 17-feature foundation, but almost every stora
 
 ---
 
+**Evidence boundary.** Live testing covered guest chest operations and echo-gated repeats with the host and one guest above. Rolf’s agent reviewed the fork at `b2677b1`. The failure paths below come from that source review. Two guests competing for the last stock, recovery after disconnect, and vanilla or console peer coexistence still need live runs.
+
 ## 1. Key Commits to Inspect (`kinggs/raft-qol`, `fix/mp-correctness`)
 
 | Commit | Summary | Key Technical Pattern |
@@ -28,24 +30,24 @@ Upstream `raft-qol` had an awesome 17-feature foundation, but almost every stora
 
 ### A. Opt-In Protocol Over PlayFab (`src/Core/ModNet.cs`)
 - Uses a custom message ID (`29401`) serialized via Raft's own `Message.SerializeFast(FastBufferWriter)` and intercepted in a `Prefix` on `Raft_Network.OnDataMessageReceived` (after `LZ4Unity.Decompress`).
-- **Host never initiates custom traffic:** modded clients send `Hello(protocolVersion)` on world load (+ 1 retry at 2.5s); host replies `HelloAck` and adds the peer to `knownClients`. Vanilla PC and console crossplay peers receive zero non-vanilla packets.
+- **Host never initiates custom traffic:** modded clients send `Hello(protocolVersion)` on world load (+ 1 retry at 2.5s); host replies `HelloAck` and adds the peer to `knownClients`. The handshake is intended to keep custom traffic away from vanilla peers.
 - Guest gets a clean confirmation toast (`"Raft QoL co-op sync active"`) once `HelloAck` arrives, and a clean explanation toast if they try Quick Deposit on an unmodded host.
 
 ### B. Mixing Three Transaction Patterns Intentionally
 Rather than forcing one RPC style on every feature, `raft-qol` matched the pattern to the vanilla hook:
-1. **Two-phase atomic commit (`CraftFromChests.cs`, `QuickDeposit.cs`, `SmartInventory.cs`):**
+1. **Split host/guest commit (`CraftFromChests.cs`, `QuickDeposit.cs`, `SmartInventory.cs`):**
    - Guest sends `CraftDrainReq` / `QuickDepositReq` / `RefillSlotReq` with `reqId`.
    - Host validates around `NearbyChests.FindPlayer(sender).transform.position`, clamps `reqRadius` (`5f..100f`), verifies `CoversChests`, mutates chests atomically, broadcasts **vanilla `Message_Storage_Close`** snapshots, and sends back `ok` (or `accepted` per-item counts).
-   - Guest only touches its local inventory upon `ok`; if another player changed chest contents mid-flight, guest sees `"Nearby chest items changed — try again"` with zero dupe and zero loss.
+   - Guest only touches its local inventory upon `ok`; if another player changed chest contents mid-flight, guest sees `"Nearby chest items changed — try again"` on rejection. After a host commit, a late reply can leave the backpack debit unapplied. Even a timely reply can find fewer eligible items, and a craft can grant output after incomplete local payment.
 2. **Optimistic local drain + host reconciliation (`BuildFromChests.cs`, `RefuelFromChests.cs`):**
    - Vanilla build placement (`BlockCreator.CreateBlock`) and refueling hooks are synchronous.
-   - Guest calls `NearbyChests.DrainLocalOnly` (updates local chest copies without sending packets so rapid consecutive clicks stay accurate) and fires `BuildDrainReq`/`RefuelDrainReq`. Host drains authoritatively and broadcasts vanilla `Message_Storage_Close` snapshots to reconcile all peers.
+   - Guest calls `NearbyChests.DrainLocalOnly` (updates local chest copies without sending packets so rapid consecutive clicks stay accurate) and fires `BuildDrainReq`/`RefuelDrainReq`. Host drains authoritatively and broadcasts vanilla `Message_Storage_Close` snapshots when a chest changes. Two guests can both place or refuel against the last stock before the host drains it. The drain carries no matching action ID.
 3. **Vanilla echo-gated input repeat (`HoldToFill.cs`):**
    - Transpiles `WasPressedThisFrame` on tanks/grills/smelters/purifiers/pots.
-   - On multiplayer clients, sets `awaitingEcho = true` on each fire and waits until the host's vanilla echo callback fires for `player.IsLocalPlayer` (with a `1.5s` `EchoTimeout` disarm). Zero custom packets — works even with an unmodded host!
+   - On multiplayer clients, sets `awaitingEcho = true` on each fire and waits until the host's vanilla echo callback fires for `player.IsLocalPlayer` (with a `1.5s` `EchoTimeout` disarm). This path sends no custom packets. The callback identifies the local player only. A delayed callback could release a new gate after switching stations or pressing again.
 
 ### C. Chest Sync Hygiene (`src/Features/Storage/NearbyChests.cs`)
-- **The 3-second remote-close settle window (`SettleSeconds = 3f`):** Inspecting Raft's `StorageManager` revealed that a remote client walking away from an open chest sends `Close` *every frame* until the host's echo arrives, and the host applies each one. Mutating a chest in that window lets a stale client close packet stomp the host's change. Tracking remote/late-join opens and skipping chests for 3s post-close eliminated silent item rollbacks.
+- **The 3-second remote-close settle window (`SettleSeconds = 3f`):** Inspecting Raft's `StorageManager` revealed that a remote client walking away from an open chest sends `Close` *every frame* until the host's echo arrives, and the host applies each one. Mutating a chest in that window lets a stale client close packet stomp the host's change. Tracking remote/late-join opens and skipping chests for 3s post-close addressed the observed rollback. The once-per-frame tracker leaves close-to-next-sample timing unverified.
 - **Batched snapshots (`BeginBatch` / `EndBatch`):** Coalesces `BulkCraft` and multi-ingredient drains into one `Message_Storage_Close` per modified chest.
 - **Feature cross-talk suppression:** `QuickDeposit` increments `SmartInventory.Suppressed++` in a `try/finally` so depositing hotbar items never immediately pulls replacements back from the backpack; `SmartInventory` similarly defers refills via `removing++` during multi-slot `Inventory.RemoveItem` walks.
 
@@ -68,6 +70,6 @@ Rather than forcing one RPC style on every feature, `raft-qol` matched the patte
 5. **Protocol version alone hid stale guest builds during co-op testing:**
    - Because `Hello`/`HelloAck` initially checked only `ProtocolVersion == 1`, a guest running an older build still showed `"co-op sync active"` while silently ignoring newly added `QuickDepositRes` fields. Fixed in `fa9f1c1` by auto-stamping `0.1.1+b<N>.<sha>`, exchanging `DisplayVersion` in `Hello`/`HelloAck` with mismatch toasts, and adding a live `STATUS` header to the **QoL** Settings tab.
 6. **The 3-second remote-close settle window caused self-inflicted lag for guests:**
-   - When a guest edited a chest, closed it, and immediately hit `G`, the host treated them as a remote closer and skipped that chest for 3s (`"Nothing to deposit nearby"` until t = 3s). Fixed in `d1cd573` with `NearbyChests.SettleFor(remote)` — since `Message_Storage_Close` and `ModNet` share reliable FIFO `Channel_Game`, a request from the closer proves their close packets already arrived.
+   - When a guest edited a chest, closed it, and immediately hit `G`, the host treated them as a remote closer and skipped that chest for 3s (`"Nothing to deposit nearby"` until t = 3s). Fixed in `d1cd573` with `NearbyChests.SettleFor(remote)` — since `Message_Storage_Close` and `ModNet` share reliable FIFO `Channel_Game`, a request from the closer follows their earlier sends. The bypass also assumes close retries have stopped. Verify retry ordering and a simultaneous reopen before reusing it.
 7. **Windows zip backslash separators broke Linux `unzip && ...` chains:**
    - .NET's `ZipFile.CreateFromDirectory` on Windows emitted `\` path separators, making Arch Linux `unzip` warn and exit `1`. Using explicit POSIX `/` entry names (`CreateEntryFromFile(..., "RaftQoL/RaftQoL.dll")`) fixed clean Linux extraction.

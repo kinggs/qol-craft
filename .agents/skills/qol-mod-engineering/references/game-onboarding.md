@@ -11,7 +11,7 @@ Use this sequence when starting a fresh `qol-craft` mod repository for a new gam
    - Keep decompiled output outside the repo (e.g., `%TEMP%/<game>-inspect`).
 
 ## 2. Minimal Repo Skeleton
-Create a clean, dedicated repo per game (not a monorepo):
+Create a dedicated game repo. Pin one onboarding link to the shared skill at a full commit and keep game-specific instructions local.
 - `src/` — Mod code, split cleanly between pure logic and thin engine/Harmony/loader integration.
 - `tests/` — Independent pure-logic test project linking production pure-C#/Java files with zero game DLLs.
 - `docs/` — Product scope/brief, `Development.md` (build/override/install/log paths), `Testing.md` (checklist + explicit verification status), and `Research.md` (reference mods + license notes).
@@ -20,6 +20,6 @@ Create a clean, dedicated repo per game (not a monorepo):
 
 ## 3. First Milestone Sequence (Rolf's Incremental Discipline)
 1. **Bootstrap:** Minimal mod that loads, logs its version + game build, and installs cleanly via script.
-2. **Prove one native path:** Wire up *one* core Vanilla+ feature end-to-end (e.g., Quick Deposit or Craft from Chests) with pure-logic tests + live host check.
+2. **Prove one native path:** For shared storage, identify who owns the backpack and locker on the installed build. Trace both mutations and what the guest sees if the reply is lost. Follow the [authority checklist](architecture-checklist.md) before enabling guest transfers.
 3. **Prove co-op sync early:** Validate the two-machine co-op loop (handshake/native snapshot sync/logs on both machines) *before* scaling to 10 features.
 4. **Expand from [`catalog/qol-catalog.md`](../../../../catalog/qol-catalog.md):** Add only features that solve real friction in that specific game, keeping Tier 1 (Vanilla+) strictly separated from any optional Tier 2 (Comfort).

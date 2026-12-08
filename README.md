@@ -17,7 +17,7 @@ What started with chests and storage widened into a curated Vanilla+ QoL catalog
 1. **Mod-engineering inspiration:** Rolf Wessels' [`upgrade-planner`](https://github.com/rolfwessels/upgrade-planner) (*Oxygen Not Included*) — pure-logic linked tests without game DLLs, verification-to-claim honesty, HTML UI prototyping, license hygiene, and modular repo-local agent skills.
 2. **Live multiplayer learnings:** Our fork of [`red-socket/raft-qol`](https://github.com/red-socket/raft-qol) ([`kinggs/raft-qol`](https://github.com/kinggs/raft-qol), branch `fix/mp-correctness`), where we added co-op multiplayer support and fixed edge-case bugs while playtesting live between a Windows host and an Arch Linux/Proton guest.
 
-**Next milestone:** Build **Mod #1** from scratch using `qol-craft` — targeting ***The Planet Crafter*** (Unity / Mono / BepInEx 5, 10-player co-op) — then harvest what worked and what broke back into `qol-craft`.
+**First Planet Crafter milestone — Quick Deposit.** Return from a loot run and press one key to move unprotected items into accessible communal lockers already holding the same item. The first investigation in the game repo is whether the installed build can debit the backpack and credit the locker in one native authoritative transfer. If the game splits ownership, keep guest deposits disabled until reservations, retry and reconnect recovery are demonstrated. Quick Deposit remains the first feature. See the [storage acceptance criteria](catalog/qol-catalog.md) and [multiplayer verification matrix](architecture/multiplayer-patterns.md).
 
 ---
 
@@ -35,9 +35,9 @@ We intentionally keep a **strict split** rather than building a multi-game monor
 
 **Workflow for starting Mod #1 (and future games):**
 1. Create a fresh `<game>-qol` repository.
-2. Point your coding agent at `qol-craft`'s [`qol-mod-engineering` skill](.agents/skills/qol-mod-engineering/SKILL.md) and [`game-onboarding.md`](.agents/skills/qol-mod-engineering/references/game-onboarding.md).
-3. Inspect the installed game's real assemblies, pick the specific QoL primitives from [`catalog/qol-catalog.md`](catalog/qol-catalog.md) that solve real friction in that game, and build incrementally (bootstrap → 1 feature + pure tests → live co-op sync → expand).
-4. Harvest reusable lessons back into `qol-craft/field-notes/<game>.md`. Once Mod #1 proves the layout, we can decide whether to extract a dedicated starter template (e.g., compatible with Rolf's [`init-stack`](https://github.com/rolfwessels/init-stack)) or sync the skill via [`skillsync`](https://github.com/rolfwessels/skillsync).
+2. Put one onboarding link in the game repo pointing to the [engineering skill](.agents/skills/qol-mod-engineering/SKILL.md) at the chosen full `qol-craft` commit on GitHub. Its relative links then resolve within that revision. Keep build-specific findings in the game repo's own skill.
+3. Inspect the installed game, load the minimal mod, then exercise the first feature through its native entry point, linked logic tests and live co-op.
+4. Harvest reusable findings into the field notes. Extract shared test, CI and packaging setup after a second project uses it successfully. Revisit skill syncing when the destination supports Codex and preserves the reference links.
 
 ---
 
@@ -80,7 +80,7 @@ Every QoL feature is designed from day one for **real multiplayer play** (includ
 | Project | Role | Engine & Loader | Notes |
 |---|---|---|---|
 | [`rolfwessels/upgrade-planner`](https://github.com/rolfwessels/upgrade-planner) (*Oxygen Not Included*) | **Engineering inspiration** | Unity (`netstandard2.1`) — native `KMod.UserMod2` | Linked-file NUnit tests without game DLLs, repo-local agent skill, HTML UI prototyping, explicit verification checklists, strict license hygiene. |
-| [`kinggs/raft-qol`](https://github.com/kinggs/raft-qol) (`fix/mp-correctness`, fork of `red-socket/raft-qol`) | **Multiplayer learning ground** | Unity / Mono (`net472`, C# 7.3) — BepInEx 5 + RML | Upstream fork where we added opt-in PlayFab `ModNet`, two-phase guest craft/deposit, optimistic build/refuel, vanilla echo-gated `HoldToFill`, and a 3s chest settle window. |
+| [`kinggs/raft-qol`](https://github.com/kinggs/raft-qol) (`fix/mp-correctness`, fork of `red-socket/raft-qol`) | **Multiplayer learning ground** | Unity / Mono (`net472`, C# 7.3) — BepInEx 5 + RML | Upstream fork where we added opt-in PlayFab `ModNet`, split guest craft/deposit, optimistic build/refuel, vanilla echo-gated `HoldToFill`, and a 3s chest settle window. |
 | ***The Planet Crafter*** *(planned)* | **Mod #1 (first greenfield build)** | Unity / Mono — BepInEx 5 (10-player co-op) | First mod built from scratch using `qol-craft` to validate the catalog, pure-logic test split, and co-op patterns end-to-end. |
 
 ---
@@ -88,7 +88,7 @@ Every QoL feature is designed from day one for **real multiplayer play** (includ
 ## What This Is Not
 
 - **Not a downloadable game mod or monorepo of binaries.** Each game's mod lives in its own repo under its own build chain and licence.
-- **Not a template repository yet.** We are building Mod #1 first before deciding what (if anything) deserves extraction into a scaffoldable template.
+- **Not a template repository yet.** Template extraction waits for a second project to exercise the same setup.
 - **Not a collection of game DLLs, decompiled source, or proprietary assets.** Nothing proprietary is checked in here.
 - **Not a cheat/balance-overhaul guide.** Tier 1 QoL preserves vanilla game rules; anything that alters balance is explicitly walled off in Tier 2.
 

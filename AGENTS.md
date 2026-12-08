@@ -1,5 +1,7 @@
 # AGENTS.md
 
+Profile: docs
+
 Read this before working in this repository. The rules in [`CONTRIBUTING.md`](CONTRIBUTING.md) apply to people and coding agents alike; this file is the repo map and the invariants to preserve.
 
 ## What This Repository Is

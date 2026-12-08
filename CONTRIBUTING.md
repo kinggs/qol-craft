@@ -25,3 +25,7 @@ Nearly everything here was written in collaboration with coding agents, so AI-as
 - **Never commit** game DLLs, decompiled game code, proprietary assets, personal file paths, or code copied from non-MIT / source-available repositories.
 - If you reference a new mod, framework, or game architecture, add its attribution and licence note to [`CREDITS.md`](CREDITS.md).
 - Make small commits with plain-English messages (one intent per commit).
+
+## Contributor credit
+
+The maintainer names outside contributors in the pull request and preserves their authorship in the squash commit. When a commit has multiple authors, the maintainer includes a `Co-authored-by` trailer for each additional author using their preferred public credit details.

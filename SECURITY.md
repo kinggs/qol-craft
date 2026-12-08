@@ -11,6 +11,8 @@ This repository holds documentation, design specs, and agent skills (no compiled
 - Accidental leaks of credentials, private keys, or personal data in commits.
 - Prompt-injection or unsafe command recommendations inside `.agents/skills/`.
 
+Review a skill and its linked instructions before loading it, because an agent can follow those instructions using the tools and permissions you grant it.
+
 Architectural disagreements, game-specific mod bugs, or missing multiplayer edge cases are normal issues — please open a public issue or PR for those.
 
 ## What to expect

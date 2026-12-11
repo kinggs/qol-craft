@@ -48,9 +48,9 @@ Run through each check against the cloned test save and note pass/fail plus any 
 3. **Per-container exclusion (`STO-6`):**
    - Label one matching container `[private]` and another with bare whole-word `private` (e.g., `Private` or `Iron (private)`) → both are skipped for deposit **and** restock.
    - Confirm a non-matching substring (e.g., `Deprived`) is **not** falsely excluded.
-4. **Base-scale reach & warm hot-path timing:**
+4. **Base-scale reach & warm hot-path timing (5-press benchmark):**
    - Stand around a corner within the game's vanilla base-automation reach (e.g., `20m` sphere with `RequireLineOfSight = false`) → reaches matching lockers cleanly.
-   - Enable `DebugLogging = true`, trigger `G` several times, and inspect `LogOutput.log` → confirm warm execution stays well under `< 2 ms` (target sub-millisecond on typical bases).
+   - Enable `DebugLogging = true` and trigger `G` **5 times in sequence** (1 cold press to warm prefab/delegate caches + 4 warm presses) and inspect the standardized 1-line `[Perf]` log entries (`constructed=`, `inReach=`, `communal=`, `producers=`, `moved=`, `elapsed=`) → confirm warm median stays well under `< 2 ms` (target sub-millisecond on typical bases).
 5. **Asymmetric Producer Pull (`ProducerOutput` vs. `Excluded`):**
    - Empty a target consumable (e.g., Water) and trigger `G` near an output-only producer (Water Collector, Auto-Crafter, Water Purifier) → pulls the consumable into the backpack (draining producers before equal-quality lockers).
    - Hold extra units of that consumable and press `G` → extras are **never** pushed back into producer machines.
@@ -102,7 +102,8 @@ When running multiple coding agents in parallel against the same `qol-craft` com
 3. **Prevent shared game-folder collisions (mandatory guardrail):**
    - Instruct all parallel agents to **build, run `make verify`, and produce an installable `dist/<zip>` only** — **do NOT install into the shared Steam `BepInEx/plugins/` folder or launch the game** while parallel runs are active.
    - Ask each agent to stamp a clear attempt/agent identifier in its README, `version.txt`, and zip filename (e.g., `try2-codex`, `try2-gemini`, `try2-claude`) so artifacts are unmistakable.
-4. **Test one zip at a time against the identical cloned test save:**
+4. **Test one zip at a time against a frozen baseline save:**
+   - Keep a **frozen read-only backup** of your cloned `QolTest-1` save (outside the live save directory) and copy it cleanly back into the live save slot before each candidate run so every build starts with identical world objects, lockers, and backpack contents.
    - Cleanly remove the previous candidate's plugin folder, `.cfg`, and sidecar lock files from the Steam directory (Step 0).
-   - Extract Candidate #1's zip, run **Stages A–C**, record scores and friction in the tracking issue (e.g., `kinggs/qol-craft#4`), then reset to Step 0 before testing Candidate #2 and Candidate #3.
+   - Extract Candidate #1's zip, run **Stages A–C** (including the 5-press `G` benchmark with standardized `[Perf]` telemetry for apples-to-apples timings), record scores and friction in the tracking issue (e.g., `kinggs/qol-craft#4`), then reset to Step 0 + restore the frozen save before testing Candidate #2 and Candidate #3.
 5. **Harvest findings before graduating:** Fold cross-game lessons back into `qol-craft` before promoting the winning approach to the canonical `qol-craft-<game>` repository.

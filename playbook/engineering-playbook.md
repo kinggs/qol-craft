@@ -3,7 +3,7 @@
 This playbook synthesizes three real sources:
 1. **Rolf Wessels' [`upgrade-planner`](https://github.com/rolfwessels/upgrade-planner)** (*Oxygen Not Included*) — the benchmark for testable, agent-friendly, singleplayer C#/Unity mod craft.
 2. **Live co-op work on [`kinggs/raft-qol`](https://github.com/kinggs/raft-qol)** (*Raft*) — Windows host ↔ Arch Linux/Proton guest multiplayer engineering, dual-loader constraints, and upstream PR boundaries.
-3. **Greenfield Attempt #1 on [`kinggs/qol-craft-planet-crafter-try1-gemini`](https://github.com/kinggs/qol-craft-planet-crafter-try1-gemini)** (*The Planet Crafter*) — Unity 6 / BepInEx 5 / NGO lessons, native Options tab cloning, hot-path optimization, and rework prevention.
+3. **Greenfield dry runs on *The Planet Crafter*** ([Attempt #1](../field-notes/planet-crafter-try1.md) & [Attempt #2](../field-notes/planet-crafter-try2.md)) — Unity 6 / BepInEx 5 / NGO lessons, prefab asset inspection, native Options tab cloning, HUD toast framing, hot-path optimization, and rework prevention.
 
 ---
 
@@ -40,14 +40,18 @@ In C# / .NET (`tests/<Mod>.Tests/<Mod>.Tests.csproj`), link files directly inste
 - **Record the exact game build ID** alongside every engine-specific finding, and store decompiled output in a temporary directory outside the repository.
 - **Assembly publicizers (`BepInEx.AssemblyPublicizer.MSBuild`):** Useful for readability in BepInEx-only mods, but dangerous if a second loader (like Raft's RML) compiles raw source at runtime without publicizing. Prefer public APIs or explicit cached `Reflection` when multi-loader compatibility matters.
 
-### Fast Assembly Inspection Recipe (Zero Global Installs)
-When `ilspycmd` is not installed, drop a tiny scratch `.csproj` in `/tmp/<game>-inspect` referencing `ICSharpCode.Decompiler` from NuGet (`CSharpDecompiler` / `WholeProjectDecompiler`) to decompile `Assembly-CSharp.dll` cleanly in seconds without installing global tools outside your toolchain manager. Inspect these **6 class families first**:
+### Fast Assembly & Prefab Inspection Recipe (Zero Global Installs)
+When `ilspycmd` is not installed, drop a tiny scratch `.csproj` in `/tmp/<game>-inspect` referencing `ICSharpCode.Decompiler` from NuGet (`CSharpDecompiler` / `WholeProjectDecompiler`) to decompile `Assembly-CSharp.dll` cleanly in seconds without installing global tools outside your toolchain manager. Add `<EnableDefaultCompileItems>false</EnableDefaultCompileItems>` to the scratch `.csproj` (or write decompiled `.cs` files outside the scratch project directory) so `dotnet run` does not try to compile the decompiled output.
+
+**Inspect prefab assets beyond C# assemblies:** Decompiling `Assembly-CSharp.dll` alone misses prefab-attached MonoBehaviours (for example, linked-item display behaviours such as `InventorySetFirstItemAsLinked` on lockers) and native Options UI hierarchies. Inspect prefab asset files (such as `resources.assets`) read-only outside the repo and pin the extracted prefab-component table in a pure-logic unit-test fixture.
+
+Inspect these **6 class families first**:
 1. **Inventory & containers:** storage backing lists, stacking rules, native transfer RPCs, open-container watchers.
 2. **Player & input backend:** check whether the game uses legacy `UnityEngine.Input` or Unity's New Input System (`Unity.InputSystem` / `Keyboard.current`) exclusively before writing hotkey code.
-3. **UI & Options screens:** active-window guards, focused text fields (`TMP_InputField`), and native Settings/Options panel hierarchies for cloning.
+3. **UI & Options screens:** active-window guards, focused text fields (`TMP_InputField`), HUD toast displayer handlers, and native Settings/Options panel hierarchies for cloning.
 4. **Network & RPC transport:** authority model (single server vs. split ownership), native snapshot broadcast calls, and custom message safety for vanilla peers.
-5. **Machines & producers:** classify every container-bearing prefab explicitly into `Excluded` (shredders, seed/grower slots, recipe inputs, death crates), `CommunalStorage` (Push+Pull), or `ProducerOutput` (Pull-Only).
-6. **Save format & display names:** confirm zero-custom-save safety and locate save files for test cloning.
+5. **Machines & producers:** classify every container-bearing prefab explicitly into `Excluded` (shredders, seed/grower slots, recipe inputs, death crates), `CommunalStorage` (Push+Pull), or `ProducerOutput` (Pull-Only), and check **runtime-attached hazard components** (such as `InventoryDestroyWhenEmpty` on spawned death canisters) in addition to prefab roles.
+6. **Save format & display names:** confirm zero-custom-save safety, locate save files for test cloning, and check whether the game writes hidden backup autosaves alongside primary saves.
 
 **Step 0 before first live launch — back up and clone a test save:** Never playtest an unproven mod directly on a main progression save. Copy the save to a dedicated test slot **and update any internal display-name field** (e.g., `"saveDisplayName"` in JSON saves) so Load Game shows a clearly distinct test entry instead of duplicates.
 
@@ -84,19 +88,21 @@ Every game mod repo should carry a concise `docs/Testing.md` with an explicit **
 - **Native Options tab + live `STATUS` header from Milestone 1:** Follow the [`raft-qol`](../field-notes/raft-qol.md) (`fa9f1c1`) and [Planet Crafter](../field-notes/planet-crafter-try1.md) pattern from day one — auto-stamped `b<count>.<sha>`, live `STATUS` header (`BuildMetadata` + `CoopSession` sync state) at the top of a native **Options → QoL-Craft** tab built from cloned Toggle/Slider controls, wrapped in a `ScrollRect` once the tab exceeds ~8 controls. Standardize user-facing tab/toast branding on **`QoL-Craft`** (repo slugs stay `qol-craft-<game>`).
 - **Check licenses before reusing code or assets:** "Public on GitHub" ≠ open source ("source-available" licenses often forbid redistributing compiled binaries derived from helper libraries). Cross-check [`catalog/reference-implementations.md`](../catalog/reference-implementations.md), document reference mods studied in `docs/Research.md`, separate clean-room inspiration from copied code, and verify file-specific notices.
 
-> **Unity 6, UI Cloning & Proton Pitfalls**
+> **Unity 6, UI Cloning, `netstandard2.1` & Proton Pitfalls**
 > - **Unity 6 + BepInEx 5 black-screen hang:** Set `HideManagerGameObject = true` in `BepInEx/config/BepInEx.cfg` — default `false` can hang GUI launches permanently on `BootScene` → `Intro` while headless `-batchmode -nographics` passes. Automate flipping `false` → `true` in your install scripts.
-> - **`TMP_Dropdown` hidden `Toggle` & slider cloning traps:** Never grab the first `GetComponentInChildren<Toggle>()` inside an `OptionsPanel` — `TMP_Dropdown` embeds a hidden template `Toggle` (turning mod checkboxes into dropdowns). Reject `TMP_Dropdown`/`Dropdown` ancestors, prefer real native option-binder rows, strip `UiSliderFloat` helpers, and update both title and numeric value `TMP_Text`s on cloned sliders.
+> - **`TMP_Dropdown` hidden `Toggle`, slider cloning & `OnEnable` rebinding traps:** Never grab the first `GetComponentInChildren<Toggle>()` inside an `OptionsPanel` — `TMP_Dropdown` embeds a hidden template `Toggle` (turning mod checkboxes into dropdowns). Reject `TMP_Dropdown`/`Dropdown` ancestors, prefer real native option-binder rows, **instantiate cloned Toggle/Slider rows under an inactive parent and strip vanilla binder components *before* activating** (so `OnEnable` never re-attaches them to vanilla settings), strip `UiSliderFloat` helpers, and update both title and numeric value `TMP_Text`s on cloned sliders.
+> - **HUD toast lookup, channel & framing:** Verify how the game resolves its HUD toast displayer — do not assume top-level manager lookup succeeds (for example, in *The Planet Crafter*, `Managers.GetManager<InformationsDisplayer>()` returns `null` silently; resolve via `Managers.GetManager<DisplayersHandler>().GetInformationsDisplayer()`). Choose a toast channel that stays visible over open Inventory (e.g., `UiInformationsType.Tutorial`), omit zero-count boilerplate, cap/wrap lines (`~54` chars) so text fits native HUD toast frames, and localize item names via the game's display-name API (e.g., `Readable.GetGroupName`) rather than printing raw internal IDs.
 > - **`SetDisplay()`-before-`SetActive(true)` frame-1 `Start()` wipe:** Some inventory UIs configure an inactive slot prefab via `SetDisplay()` and then call `SetActive(true)`, causing Unity to invoke `Start()` on frame 1 and reset native overlay icons. Render custom slot badges/borders as dedicated non-raycast-blocking child GameObjects synced from **both** `SetDisplay` and `Start`.
-> - **Local sidecar save-lifecycle sync (`INV-2`):** When persisting item locks or per-world preferences in a local sidecar outside game saves, scope files **per save** and **flush dirty state inside the game's Save hook** (staging changes in memory until save) so quitting without saving never leaves stale locks on reload.
+> - **Unity 6 API deprecations & `netstandard2.1` C# ceiling:** Under `-warnaserror`, Unity 6 deprecates `TMP_Text.enableWordWrapping` (`CS0618` → use `textWrappingMode`). Likewise, C# 9 `init`-only setters compile cleanly in modern linked test targets (`net8+`/`net10.0`) but fail on `netstandard2.1` unless avoided or polyfilled (`IsExternalInit`). Keep shared pure-logic files within the mod target's runtime ceiling.
+> - **Local sidecar save-lifecycle sync (`INV-2`):** When persisting item locks or per-world preferences in a local sidecar outside game saves, scope files **per save** and **flush dirty state inside the actual serialization Save hook** (e.g., `JSONExport.SaveToJson`, not higher-level wrappers that may defer or skip), ignoring hidden backup-autosave filenames. In co-op, broadcast a host `SaveNotice` / `WorldSavedNotice` to acknowledged modded guests so guest sidecars flush in step with host saves while quitting without saving rolls back cleanly.
 
 ### Hot-Path Performance & Structured Logging Hygiene
 - **Zero per-frame parsing:** Cache parsed hotkeys (`Enum.TryParse`) and invalidate via `ConfigEntry.SettingChanged` rather than parsing inside `Update()`.
 - **Struct-only distance pre-cull:** Filter by planet/dimension and squared distance (`(reach + margin)^2`) on plain data structs and skip empty containers before touching Unity `GameObject`, `Collider`, or `Physics.Raycast`.
-- **Cache prefab classification:** Cache container roles (`Excluded` / `CommunalStorage` / `ProducerOutput`) by stable group hash (`Group.stableHashCode`) instead of repeating `GetComponentInChildren<T>` traversals per container.
+- **Cache prefab classification + check runtime hazards:** Cache container roles (`Excluded` / `CommunalStorage` / `ProducerOutput`) by stable group hash (`Group.stableHashCode`) instead of repeating `GetComponentInChildren<T>` traversals per container, while still checking **runtime-attached hazard components** (such as `InventoryDestroyWhenEmpty` on death canisters). Under `DebugLogging`, log the prefab's inspected component names on first classification so any mismatch is diagnosed in seconds.
 - **Typed open delegates over `MethodInfo.Invoke`:** Bind private engine methods once via `Delegate.CreateDelegate` to eliminate per-call `object[]` allocations and boxing.
 - **Index matching containers by item group** in pure planners (`Dictionary<groupHash, List<Container>>`) so planning stays `O(backpack + items)` rather than `O(backpack × containers)` in megabases.
-- **Structured logging checklist:** Emit a startup banner (`DisplayVersion`, game version, keybind, active host policy), co-op lifecycle events (handshake sent/retry/ack/timeout, version mismatch warning, peer connect/disconnect), concise 1-line feature outcomes on both host and guest (no per-frame spam), and opt-in `DebugLogging` with scan counts and `Stopwatch` elapsed milliseconds.
+- **Structured logging checklist:** Emit a startup banner (`DisplayVersion`, game version, keybind, active host policy), co-op lifecycle events (handshake sent/retry/ack/timeout, version mismatch warning, peer connect/disconnect), concise 1-line feature outcomes on both host and guest (no per-frame spam), and standardized 1-line `DebugLogging` `[Perf]` telemetry (`constructed=`, `inReach=`, `communal=`, `producers=`, `moved=`, `elapsed=`) with `Stopwatch` elapsed milliseconds for apples-to-apples benchmarking across builds.
 
 ---
 
@@ -129,12 +135,12 @@ Follow `upgrade-planner`'s split:
 
 ---
 
-## 7. Pre-Publish OSS Gate & Upstream Contribution Boundary
+## 7. Day-1 OSS Baseline, Pre-Publish Gate & Upstream Boundary
 
-### Moving a Local `qol-craft-<game>` Repo to Public GitHub
-When transitioning a local-only mod repo to a public remote (`gh repo create` / first push):
-- Scan full `git log -p` (and run `gitleaks` if installed) for personal home paths, Steam/machine IDs, credentials, or accidentally committed game binaries.
-- Verify open-source repo hygiene (`LICENSE`, `SECURITY.md`, `.gitattributes`, `AGENTS.md` with repo profile, `docs/Research.md` license notes) and run your repo OSS audit check before pushing.
+### Day-1 Baseline & Publishing a `qol-craft-<game>` Repo to Public GitHub
+1. **Scaffold standard OSS baseline files on day 1 (not as an afterthought):** Include a lightweight `LICENSE`, `README.md`, `AGENTS.md`, short `SECURITY.md`, `.gitignore`, and `.gitattributes` from the initial commit so sharing an experiment publicly needs zero catch-up commits.
+2. **Pre-publish privacy & secret gate (before first public push):** Scan full `git log -p` (and run `gitleaks` if installed) for personal home paths, Steam/machine IDs, credentials, or accidentally committed game binaries, and verify license notes in `docs/Research.md`.
+3. **Post-create GitHub repository hygiene (after creating the public remote):** Enable private vulnerability reporting and Dependabot alerts, disable unused Wiki/Projects tabs, and match branch/merge rules to whether the repo is an experimental dry run or a graduated release.
 
 ### Upstream Contribution Boundary
 When improving someone else's mod (like `red-socket/raft-qol`):

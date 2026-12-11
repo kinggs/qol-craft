@@ -15,13 +15,15 @@ Each game's actual mod lives in its **own dedicated repository** (named `qol-cra
 | Path | What it holds |
 |---|---|
 | `README.md` | Project overview, Two-Tier Vanilla+ boundary, Stage 1 status, repo map, living mod index, and licence summary. |
+| `ROADMAP.md` | Phase 2 multi-game & beyond-storage roadmap (Wave 1: *Stardew Valley*, *Raft*, *StarRupture*; Wave 2: *Graveyard Keeper 2*, *Romestead*, *Windrose*) and mandatory clean-room research gate. |
 | `catalog/qol-catalog.md` | Curated cross-game QoL primitives (`Storage`, `Inventory`, `Building & Upgrading`, `Input`, `HUD`, `Navigation`), bidirectional target-stock restock, asymmetric containers, UX benchmarks, and Tier 1 (Vanilla+) vs. Tier 2 (Comfort) boundary. |
 | `catalog/reference-implementations.md` | Clean-room index of vanilla UX benchmarks and notable community mods with explicit license boundaries. |
-| `architecture/multiplayer-patterns.md` | Comparative study of 8 multiplayer modding ecosystems (including Unity NGO / *The Planet Crafter*), the 4 transaction patterns, contention/sync invariants, and 3-layer verification. |
-| `playbook/engineering-playbook.md` | Cross-game mod engineering playbook (pure-logic linked tests, fast assembly inspection, Unity 6/UI pitfalls, hot-path/logging hygiene, two-speed gates, Pre-Publish OSS Gate, and Windows ↔ Linux/Proton co-op dev loop). |
-| `playbook/live-testing-guide.md` | Reusable manual playtest & multi-agent parallel evaluation protocol (Stages 0 + A–E, sidecar save-sync check, vanilla safety, and co-op matrix). |
+| `architecture/multiplayer-patterns.md` | Comparative study of 8 multiplayer modding ecosystems (including Unity NGO / *The Planet Crafter*), the 4 transaction patterns, contention/watcher-baseline/sidecar-sync invariants, and 3-layer verification. |
+| `playbook/engineering-playbook.md` | Cross-game mod engineering playbook (pure-logic linked tests, fast assembly & prefab inspection, Unity 6/UI/HUD toast pitfalls, hot-path/logging hygiene, two-speed gates, Day-1 OSS baseline & Pre-Publish Gate, and Windows ↔ Linux/Proton co-op dev loop). |
+| `playbook/live-testing-guide.md` | Reusable manual playtest & multi-agent parallel evaluation protocol (Stages 0 + A–E, frozen baseline save, 5-press `G` benchmark, sidecar save-sync check, vanilla safety, and co-op matrix). |
 | `field-notes/raft-qol.md` | Concrete co-op engineering lessons harvested from `kinggs/raft-qol` (`fix/mp-correctness`). |
 | `field-notes/planet-crafter-try1.md` | Greenfield Attempt #1 lessons, commit ledger, and Unity 6 / NGO traps harvested from `kinggs/qol-craft-planet-crafter-try1-gemini`. |
+| `field-notes/planet-crafter-try2.md` | Attempt #2 multi-agent bake-off report (`try2-codex`, `try2-gemini`, `try2-claude`), 11 harvested lessons, and verbatim reproducibility appendix. |
 | `.agents/skills/qol-mod-engineering/` | Reusable agent skill (`SKILL.md` + 3 focused `references/`) for auditing, designing, or onboarding a QoL mod in any game. |
 | `CREDITS.md` | Attribution and explicit licence boundary for every external mod, game, and reference studied. |
 

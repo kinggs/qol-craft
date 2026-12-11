@@ -11,7 +11,8 @@ When reporting work or updating `docs/Testing.md`, classify every claim accurate
 | **Build** | `dotnet build` / `gradle build` | Referenced signatures & language ceiling (e.g., C# 7.3) compile. | Runtime loading, Harmony attach, UI, multiplayer. |
 | **Pure Tests** | `dotnet test` / `JUnit` (linked source files, zero game DLLs) | Deterministic rules: deposit matching, consumption order, slot protection, settle clocks, echo-gate states, packet round-trips. | Engine lifecycle order, UI clipping, real transport. |
 | **Static Inspection** | `ilspycmd` / reflection / IL check | Target methods, fields, and transpiler call sites exist in the inspected build. | Runtime execution or native side effects. |
-| **Solo / Host Smoke** | Launch game locally + inspect log | Clean load, zero Harmony exceptions, host/solo behavior, save/reload. | Guest latency, packet races, cross-OS/Proton parity. |
+| **Headless Boot** | `-batchmode -nographics` + log check | Loader injection, Harmony attach, and config generation succeed. | Interactive GUI scene transitions (`BootScene` → `Intro`), UI template cloning, or Unity frame-1 `Start()` lifecycle. |
+| **Interactive GUI Solo / Host Smoke** | Launch game interactively + inspect log & UI | Real rendering, scene transitions, UI cloning, input delivery, host/solo behavior, save/reload. | Guest latency, packet races, cross-OS/Proton parity. |
 | **Live Co-op Matrix** | Record builds, roles and logs from each participant. | Observed behavior of the exercised scenarios. A contention claim requires a host plus two guests racing for the last item or slot. | Other peer configurations or failure modes. |
 
 ## 2. Pure-Logic Test Design Rules

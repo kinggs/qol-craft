@@ -19,3 +19,5 @@ Ask in order:
 - [ ] **Recovery:** Clear transient session flags on exit. Can a guest reconcile an unknown outcome by operation ID after timeout or reconnect with each debit and credit applied once?
 - [ ] **Cross-feature suppression:** Can this feature accidentally trigger another feature's Harmony hook (e.g., Quick Deposit triggering auto-refill)? Guard with a `try/finally` suppression counter.
 - [ ] **Host policy:** Advertise and enforce feature availability, eligible containers, transfer limits and maximum reach. Keep shorter ranges, keys and feedback player-local.
+- [ ] **Asymmetric container roles & dimension filter:** Classify prefabs explicitly into `Excluded`, `CommunalStorage` (Push+Pull), and `ProducerOutput` (Pull-Only, toggleable via `PullFromProducers`), and filter proximity by active planet/dimension when objects share one world dictionary.
+- [ ] **Client-local preferences in guest RPCs:** Carry guest-local locks (`Alt+Click` object IDs), target stocks, `RestockEnabled`, and `PullFromProducers` in versioned, backward-safe request payloads with hard array bounds validated and clamped on the host.

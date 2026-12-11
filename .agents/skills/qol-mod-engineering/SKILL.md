@@ -9,27 +9,32 @@ Use this skill when designing, auditing, or building a QoL mod grounded in the `
 
 ## Workflow
 
-1. **Classify scope first (Two-Tier Boundary).**
+1. **Verify the destination repository first.**
+   - Confirm the session is opened inside a dedicated local git repository for the target game (conventionally `qol-craft-<game>`, outside `qol-craft`).
+   - If invoked inside `qol-craft` itself, stop before creating files and ask the user to create and open a dedicated `qol-craft-<game>` repository first.
+   - Work locally in git until the author chooses to publish to their own remote.
+2. **Classify scope first (Two-Tier Boundary).**
    - Check [`catalog/qol-catalog.md`](../../../catalog/qol-catalog.md).
    - Keep **Tier 1 (Vanilla+ Core)** strictly rule-preserving (zero balance/cost/speed/save-format changes).
    - Wall off any **Tier 2 (Comfort / Relaxed)** feature behind explicit opt-in settings, off by default.
-2. **Inspect the real game runtime before writing code.**
+3. **Inspect the real game runtime before writing code.**
    - Follow [`references/game-onboarding.md`](references/game-onboarding.md).
    - Decompile/inspect actual installed assemblies or scripts (keep inspection artifacts outside the repo). Record the exact game build ID.
    - Trace the full vanilla lifecycle: input/UI check → state mutation → network broadcast → cleanup → save/reload.
-3. **Choose the lightest safe multiplayer architecture.**
+4. **Choose the lightest safe multiplayer architecture.**
    - Follow [`references/architecture-checklist.md`](references/architecture-checklist.md) and [`architecture/multiplayer-patterns.md`](../../../architecture/multiplayer-patterns.md).
    - Trace both sides of a native inventory transfer. Where ownership is split, require reservations, replay-safe operation IDs and reconnect recovery before enabling guest transfers. Require full payment before a Tier 1 build or refuel takes effect.
    - Verify native snapshot ordering across close and reopen. Keep custom messages opt-in and verify vanilla-peer coexistence in a mixed session.
-4. **Separate pure logic from engine integration.**
+5. **Separate pure logic from engine integration.**
    - Place deterministic planners, matchers, cost solvers, input/echo state machines, settle-window clocks, and binary serializers in plain source files with zero engine imports.
    - Link those exact source files into an independent test project (`dotnet test` / `JUnit`) that runs in milliseconds without game binaries.
-5. **Match verification to the claim.**
+6. **Match verification to the claim.**
    - Follow [`references/verification-and-evidence.md`](references/verification-and-evidence.md).
    - Record the build, roles and scenarios exercised. A contention-safety claim requires a live host plus two guests competing for the last item or slot.
 
 ## Non-Negotiable Invariants
 
+- **Repository boundary:** Never scaffold or write game-specific mod code inside `qol-craft`. Build in a dedicated local `qol-craft-<game>` git repository and publish to a remote only when the author asks.
 - **Save safety:** Never write custom serialized data into game saves unless explicitly designed and versioned; removing the mod should leave worlds loadable in vanilla.
 - **Container contention safety:** Never mutate containers currently open by another peer or within a remote-close settle window. Batch multi-action snapshots.
 - **Cross-feature guard rails:** Guard automated inventory changes (Quick Deposit, bulk removals) against re-entering other hooks (auto-refill, sort).

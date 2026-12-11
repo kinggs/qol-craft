@@ -10,14 +10,15 @@ What started with chests and storage widened into a curated Vanilla+ QoL catalog
 
 ---
 
-## Current Status: Stage 0 (Pre-Mod #1)
+## Current Status: Stage 1 (In Progress — Attempt #1 Solo-Verified, Co-op Pending)
 
-**No greenfield mod has been built from `qol-craft` yet.** Everything here is distilled from two real pre-Stage-1 inputs:
+`qol-craft` is actively being validated through greenfield dry runs alongside two foundational pre-Stage-1 inputs:
 
 1. **Mod-engineering inspiration:** Rolf Wessels' [`upgrade-planner`](https://github.com/rolfwessels/upgrade-planner) (*Oxygen Not Included*) — pure-logic linked tests without game DLLs, verification-to-claim honesty, HTML UI prototyping, license hygiene, and modular repo-local agent skills.
-2. **Live multiplayer learnings:** Our fork of [`red-socket/raft-qol`](https://github.com/red-socket/raft-qol) ([`kinggs/raft-qol`](https://github.com/kinggs/raft-qol), branch `fix/mp-correctness`), where we added co-op multiplayer support and fixed edge-case bugs while playtesting live between a Windows host and an Arch Linux/Proton guest.
+2. **Live multiplayer learnings:** Our fork of [`red-socket/raft-qol`](https://github.com/red-socket/raft-qol) ([`kinggs/raft-qol`](https://github.com/kinggs/raft-qol), branch `fix/mp-correctness`), where co-op multiplayer support was added and edge-case bugs were fixed while playtesting live between a Windows host and an Arch Linux/Proton guest.
+3. **Attempt #1 experimental dry run (*The Planet Crafter*):** [`kinggs/qol-craft-planet-crafter-try1-gemini`](https://github.com/kinggs/qol-craft-planet-crafter-try1-gemini) verified the linked pure-logic NUnit suite, Unity NGO single-authority server model, native **Options → QoL-Craft** tab with live `STATUS` header, bidirectional Quick Deposit + Target-Stock Restock (`STO-4`/`STO-5`), asymmetric producer pull, and `Alt+Click` item locking (`INV-2`) in live solo play through `v2.206` (harvested in [`field-notes/planet-crafter-try1.md`](field-notes/planet-crafter-try1.md)). **Live two-machine co-op verification is still pending**, and the canonical `qol-craft-planet-crafter` repository name stays reserved until iterative runs graduate.
 
-**First Planet Crafter milestone — Quick Deposit.** Return from a loot run and press one key to move unprotected items into accessible communal lockers already holding the same item. The first investigation in the game repo is whether the installed build can debit the backpack and credit the locker in one native authoritative transfer. If the game splits ownership, keep guest deposits disabled until reservations, retry and reconnect recovery are demonstrated. Quick Deposit remains the first feature. See the [storage acceptance criteria](catalog/qol-catalog.md) and [multiplayer verification matrix](architecture/multiplayer-patterns.md).
+**First Planet Crafter milestone — Quick Deposit & Bidirectional Restock.** Return from a loot run and press one key to deposit matching unprotected items into accessible communal lockers and optionally top off configured target stocks (including from output-only producers). Direct assembly inspection confirmed that *The Planet Crafter* uses single-authority server inventories (`InventoriesHandler._allWorldInventories`), allowing atomic host-side transfers without split-ownership reservations. In games that split ownership, keep guest deposits disabled until reservations, retry, and reconnect recovery are demonstrated. See the [storage acceptance criteria](catalog/qol-catalog.md) and [multiplayer verification matrix](architecture/multiplayer-patterns.md).
 
 ---
 
@@ -25,7 +26,7 @@ What started with chests and storage widened into a curated Vanilla+ QoL catalog
 
 We intentionally keep a **strict split** rather than building a multi-game monorepo or premature template boilerplate before Mod #1 proves what is genuinely reusable:
 
-| Lives in `qol-craft` (Cross-Game) | Lives in `<game>-qol` (Per-Game Repo) |
+| Lives in `qol-craft` (Cross-Game) | Lives in `qol-craft-<game>` (Per-Game Repo) |
 |---|---|
 | Curated Vanilla+ QoL catalog & UX invariants | Actual mod source code (pure logic + thin engine/Harmony integration) |
 | Cross-game multiplayer architecture patterns & tradeoffs | Independent pure-logic unit test project (`dotnet test` / `JUnit`) |
@@ -33,17 +34,26 @@ We intentionally keep a **strict split** rather than building a multi-game monor
 | Harvested field notes (`field-notes/<game>.md`) | Game-specific `docs/Testing.md` (verified vs. untested matrix) & `docs/Research.md` |
 | Cross-game agent skill (`.agents/skills/qol-mod-engineering/`) | Game-specific repo-local skill (`.agents/skills/<game>-mod-development/`) with build-stamped quirks |
 
+Greenfield mods use the `qol-craft-<game>` repository naming convention (for example, `qol-craft-planet-crafter`) to avoid colliding with existing `<game>-qol` community mods, while standardizing user-facing UI tabs, headers, and toasts on **`QoL-Craft`**. Upstream forks keep their upstream name.
+
 **Workflow for starting Mod #1 (and future games):**
-1. Create a fresh `<game>-qol` repository.
-2. Put one onboarding link in the game repo pointing to the [engineering skill](.agents/skills/qol-mod-engineering/SKILL.md) at the chosen full `qol-craft` commit on GitHub. Its relative links then resolve within that revision. Keep build-specific findings in the game repo's own skill.
-3. Inspect the installed game, load the minimal mod, then exercise the first feature through its native entry point, linked logic tests and live co-op.
-4. Harvest reusable findings into the field notes. Extract shared test, CI and packaging setup after a second project uses it successfully. Revisit skill syncing when the destination supports Codex and preserves the reference links.
+1. Create a fresh local `qol-craft-<game>` git repository **outside `qol-craft`** (typically as a sibling directory) — never build a game mod inside `qol-craft`:
+   ```bash
+   # From the parent directory that holds qol-craft (not inside qol-craft)
+   mkdir qol-craft-planet-crafter && cd qol-craft-planet-crafter
+   git init
+   ```
+   Work locally until ready, then publish to your own GitHub account when you want to share it or push dev releases.
+2. Open your coding-agent session **inside that new `qol-craft-<game>` directory** and use the kickoff prompt below.
+3. Put one onboarding link in the game repo pointing to the [engineering skill](.agents/skills/qol-mod-engineering/SKILL.md) at the chosen full `qol-craft` commit on GitHub. Its relative links then resolve within that revision. Keep build-specific findings in the game repo's own skill.
+4. Inspect the installed game, load the minimal mod, then exercise the first feature through its native entry point, linked logic tests and live co-op.
+5. Harvest reusable findings into the field notes. Extract shared test, CI and packaging setup after a second project uses it successfully. Revisit skill syncing when the destination supports Codex and preserves the reference links.
 
 ### Example kickoff prompt
 
-Open a session in the dedicated game repo. For another game, change the title and optionally name the chore you want to remove.
+Open a session inside the new `qol-craft-<game>` repo (never inside `qol-craft`). For another game, change the title and optionally name the chore you want to remove.
 
-> Build the first playable Vanilla+ QoL mod for **The Planet Crafter** in this repo. Read the README and follow the `qol-mod-engineering` skill in `../qol-craft` (or `kinggs/qol-craft` on GitHub). Use the game's agreed milestone if there is one. Ask me only about decisions that depend on how I play. Implement, package and try the feature, then tell me how to run it and what you verified.
+> Build the first playable Vanilla+ QoL mod for **The Planet Crafter** in this dedicated game repo. Follow the `qol-mod-engineering` skill and README in `../qol-craft` (or `kinggs/qol-craft` on GitHub), using the game's agreed milestone if there is one. Ask me only about decisions that depend on how I play. Implement, package and try the feature, then tell me how to run it and what you verified.
 
 ---
 
@@ -73,10 +83,13 @@ Every QoL feature is designed from day one for **real multiplayer play** (includ
 
 | Path | Purpose |
 |---|---|
-| [`catalog/qol-catalog.md`](catalog/qol-catalog.md) | Curated cross-game Vanilla+ QoL catalog (`Storage`, `Inventory`, `Building & Upgrading`, `Input`, `HUD`, `Navigation`), UX benchmarks (*Grounded*, *Terraria*, *Core Keeper*, *Factorio*, *ONI*, *Valheim*, *Minecraft*), storage-saturation feedback, and the Tier 1 vs. Tier 2 boundary. |
-| [`architecture/multiplayer-patterns.md`](architecture/multiplayer-patterns.md) | Comparative study of multiplayer-first modding architectures across 7 game ecosystems, messaging tradeoffs, transaction models, container locking/settle windows, vanilla-peer coexistence, and multiplayer testing. |
-| [`playbook/engineering-playbook.md`](playbook/engineering-playbook.md) | Cross-game mod engineering playbook combining `upgrade-planner` practices with our live Windows ↔ Linux/Proton co-op dev loop. |
+| [`catalog/qol-catalog.md`](catalog/qol-catalog.md) | Curated cross-game Vanilla+ QoL catalog (`Storage`, `Inventory`, `Building & Upgrading`, `Input`, `HUD`, `Navigation`), bidirectional target-stock restock, 3-role asymmetric containers, UX benchmarks, storage-saturation feedback, and the Tier 1 vs. Tier 2 boundary. |
+| [`catalog/reference-implementations.md`](catalog/reference-implementations.md) | Clean-room index of vanilla UX benchmarks (*Factorio*, *Terraria*, *Grounded*, *Core Keeper*, *Satisfactory*) and notable community mods with explicit license boundaries. |
+| [`architecture/multiplayer-patterns.md`](architecture/multiplayer-patterns.md) | Comparative study of multiplayer-first modding architectures across 8 game ecosystems (including Unity NGO / *The Planet Crafter*), messaging tradeoffs, transaction models, container locking/settle windows, vanilla-peer coexistence, and multiplayer testing. |
+| [`playbook/engineering-playbook.md`](playbook/engineering-playbook.md) | Cross-game mod engineering playbook combining `upgrade-planner`, `raft-qol`, and *The Planet Crafter* Attempt #1 practices (pure-logic tests, fast assembly inspection, Unity 6/UI pitfalls, hot-path/logging hygiene, two-speed gates, and Windows ↔ Linux/Proton co-op dev loop). |
+| [`playbook/live-testing-guide.md`](playbook/live-testing-guide.md) | Reusable manual playtest & multi-agent parallel evaluation protocol (Stages 0 + A–E, sidecar quit-without-saving rollback, vanilla save safety, and co-op matrix). |
 | [`field-notes/raft-qol.md`](field-notes/raft-qol.md) | Concrete multiplayer lessons, commits, and pitfalls harvested from our co-op fork of `raft-qol`. |
+| [`field-notes/planet-crafter-try1.md`](field-notes/planet-crafter-try1.md) | Greenfield Attempt #1 lessons, commit ledger, and Unity 6 / NGO traps harvested from `kinggs/qol-craft-planet-crafter-try1-gemini` (solo-verified; co-op pending). |
 | [`.agents/skills/qol-mod-engineering/`](.agents/skills/qol-mod-engineering/SKILL.md) | Reusable agent skill + focused reference checklists for auditing, designing, or onboarding a QoL mod in any game. |
 
 ---
@@ -87,7 +100,8 @@ Every QoL feature is designed from day one for **real multiplayer play** (includ
 |---|---|---|---|
 | [`rolfwessels/upgrade-planner`](https://github.com/rolfwessels/upgrade-planner) (*Oxygen Not Included*) | **Engineering inspiration** | Unity (`netstandard2.1`) — native `KMod.UserMod2` | Linked-file NUnit tests without game DLLs, repo-local agent skill, HTML UI prototyping, explicit verification checklists, strict license hygiene. |
 | [`kinggs/raft-qol`](https://github.com/kinggs/raft-qol) (`fix/mp-correctness`, fork of `red-socket/raft-qol`) | **Multiplayer learning ground** | Unity / Mono (`net472`, C# 7.3) — BepInEx 5 + RML | Upstream fork where we added opt-in PlayFab `ModNet`, split guest craft/deposit, optimistic build/refuel, vanilla echo-gated `HoldToFill`, and a 3s chest settle window. |
-| ***The Planet Crafter*** *(planned)* | **Mod #1 (first greenfield build)** | Unity / Mono — BepInEx 5 (10-player co-op) | First mod built from scratch using `qol-craft` to validate the catalog, pure-logic test split, and co-op patterns end-to-end. |
+| [`kinggs/qol-craft-planet-crafter-try1-gemini`](https://github.com/kinggs/qol-craft-planet-crafter-try1-gemini) (*The Planet Crafter*) | **Stage 1 — Attempt #1 (experimental dry run)** | Unity 6 / Mono (`netstandard2.1`) — BepInEx 5 + Unity NGO | Solo-verified through `v2.206` (`32` pure-logic tests, `0.14–0.69 ms` warm, native Options tab, bidirectional restock, asymmetric producer pull, `Alt+Click` lock); live co-op pending. |
+| ***The Planet Crafter*** (`qol-craft-planet-crafter`, *reserved*) | **Mod #1 (canonical release target)** | Unity 6 / Mono — BepInEx 5 (10-player co-op) | Reserved for graduation after iterative runs and live two-machine co-op verification complete. |
 
 ---
 

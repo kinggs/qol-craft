@@ -34,3 +34,4 @@ For every game mod repo's `docs/Testing.md`, track:
   - Exercise close and immediate reopen, late join and save/reload. Compare actual chest and backpack contents on each peer.
   - Race two guests for the last stock or slot and verify balances and effects on all three peers. Disconnect after commit and check the recovered balances after reconnect.
 - **Explicit Verification Status:** Date, build version, confirmed items, and items still unverified.
+- **Live Playtest & Parallel Evaluation Script:** Follow [`playbook/live-testing-guide.md`](../../../../playbook/live-testing-guide.md) (Stages 0 + A–E, including sidecar quit-without-saving rollback and isolated multi-agent zip testing).

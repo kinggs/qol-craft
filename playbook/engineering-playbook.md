@@ -73,7 +73,7 @@ Keep a clean `Makefile` (using `set -euo pipefail` in shell recipes) with two di
 
 > **Sticky `.cfg` testing gotcha:** Bumping a BepInEx config default in C# does **not** overwrite an existing `.cfg` file on disk. When changing defaults during iterative testing (e.g., reach `10m` → `20m` or `RequireLineOfSight` → `false`), update or reset the live `.cfg` file before re-testing.
 
-Every game mod repo should carry a concise `docs/Testing.md` with an explicit **Verification status** section stating *which mod version, game build, and scenarios were confirmed vs. still untested*.
+Every game mod repo should carry a concise `docs/Testing.md` with an explicit **Verification status** section stating *which mod version, game build, and scenarios were confirmed vs. still untested*. For interactive playtesting and comparing parallel agent builds cleanly, follow [`playbook/live-testing-guide.md`](live-testing-guide.md).
 
 ---
 

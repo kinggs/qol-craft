@@ -19,6 +19,7 @@ Each game's actual mod lives in its **own dedicated repository** (named `qol-cra
 | `catalog/reference-implementations.md` | Clean-room index of vanilla UX benchmarks and notable community mods with explicit license boundaries. |
 | `architecture/multiplayer-patterns.md` | Comparative study of 8 multiplayer modding ecosystems (including Unity NGO / *The Planet Crafter*), the 4 transaction patterns, contention/sync invariants, and 3-layer verification. |
 | `playbook/engineering-playbook.md` | Cross-game mod engineering playbook (pure-logic linked tests, fast assembly inspection, Unity 6/UI pitfalls, hot-path/logging hygiene, two-speed gates, Pre-Publish OSS Gate, and Windows ↔ Linux/Proton co-op dev loop). |
+| `playbook/live-testing-guide.md` | Reusable manual playtest & multi-agent parallel evaluation protocol (Stages 0 + A–E, sidecar save-sync check, vanilla safety, and co-op matrix). |
 | `field-notes/raft-qol.md` | Concrete co-op engineering lessons harvested from `kinggs/raft-qol` (`fix/mp-correctness`). |
 | `field-notes/planet-crafter-try1.md` | Greenfield Attempt #1 lessons, commit ledger, and Unity 6 / NGO traps harvested from `kinggs/qol-craft-planet-crafter-try1-gemini`. |
 | `.agents/skills/qol-mod-engineering/` | Reusable agent skill (`SKILL.md` + 3 focused `references/`) for auditing, designing, or onboarding a QoL mod in any game. |

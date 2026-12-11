@@ -1,6 +1,6 @@
 # Field Notes: *The Planet Crafter* — Attempt #1 (`try1-gemini`)
 
-- **Experimental Attempt #1 repo:** [`kinggs/qol-craft-planet-crafter-try1-gemini`](https://github.com/kinggs/qol-craft-planet-crafter-try1-gemini) (MIT, commits `1a649bf` → `a5aa85c`, plus handoff updates `725fcd2` / `1811911`)
+- **Experimental Attempt #1 repo:** [`kinggs/qol-craft-planet-crafter-try1-gemini`](https://github.com/kinggs/qol-craft-planet-crafter-try1-gemini) (MIT, commits `1a649bf` → `a5aa85c`, plus handoff updates `725fcd2` / `1811911` / `488a029`)
 - **`qol-craft` baseline commit:** `27f6a8f7b1859576ae07e2787069653e80ce703e`
 - **Target game & runtime:** *The Planet Crafter* `v2.104` (Steam Build `26411416`) → `v2.206`, Unity `6000.3.2` → `6000.3.27`, Mono `netstandard2.1`, Unity Netcode for GameObjects (`Unity.Netcode.Runtime`), Unity New Input System (`Unity.InputSystem`)
 - **Test setup:** Arch Linux / Omarchy + Steam Proton Experimental + BepInEx `5.4.23.6` `win_x64` (`WINEDLLOVERRIDES="winhttp=n,b" %command%`, `HideManagerGameObject = true`)
@@ -9,7 +9,7 @@ Attempt #1 was the first greenfield build executed from `qol-craft`, intentional
 
 ---
 
-**Evidence boundary.** Pure-logic verification (32/32 linked NUnit tests in `35 ms`, zero game DLLs), `Release -warnaserror` compilation, POSIX zip packaging, and live solo host playtesting through game `v2.206` (`0.14–0.69 ms` warm execution at `20m` reach, scrollable **Options → QoL-Craft** tab, asymmetric Water Collector pull, `Alt+Click` lock/unlock deposit behavior, bare `private` locker exclusion, and open-inventory `G` refresh) are verified. **Still pending:** live visual verification of the `a5aa85c` lock badge overlay, live food quality-tier selection check, save/reload persistence check, and the full multi-machine co-op verification matrix.
+**Evidence boundary.** Pure-logic verification (32/32 linked NUnit tests in `35 ms`, zero game DLLs), `Release -warnaserror` compilation, POSIX zip packaging, and live solo host playtesting through game `v2.206` (`0.1.0+b9.a5aa85c`: `0.14–0.69 ms` warm execution at `20m` reach, scrollable **Options → QoL-Craft** tab, asymmetric Water Collector pull, `Alt+Click` gold border + top-left padlock badge surviving save + reload, food quality hierarchy pulling **Beans**, bare `private` locker exclusion, and open-inventory `G` refresh) are verified. **Still pending:** vanilla save/reload check (`DOORSTOP_DISABLE=1`) and the full multi-machine co-op verification matrix.
 
 ---
 
@@ -25,7 +25,7 @@ Attempt #1 was the first greenfield build executed from `qol-craft`, intentional
 | `dc6bbf0` | Hot-path perf optimization (struct pre-cull, prefab cache, open delegate, hotkey cache, `Stopwatch` telemetry) + native Options tab with `STATUS` header | Pure-logic tests + live solo (`0.14–0.19 ms`) |
 | `9443248` | Fix `TMP_Dropdown` hidden-`Toggle` & slider value label bugs in Options tab; match bare `private` locker labels | Pure-logic tests + live solo screenshot (`v2.206`) |
 | `285c5b2` | Bidirectional Target-Stock Restock, Asymmetric Producer Pull (`MachineGenerator`/`MachineAutoCrafter`), Quality Hierarchy (`GetGroupValue()`), `Alt+Click` lock sidecar, `20m`/`100m` reach, Protocol v2 | 32/32 pure-logic tests + live solo (`0.14–0.69 ms`, Water Collector pull & Iron lock verified) |
-| `a5aa85c` | Fix missing lock indicator via dedicated `QolCraftLockOverlay` (gold border + top-left padlock) surviving frame-1 `InventoryBlock.Start()` | 32/32 pure-logic tests + `Release` build + installed (`0.1.0+b9.a5aa85c`); live visual check pending |
+| `a5aa85c` | Fix missing lock indicator via dedicated `QolCraftLockOverlay` (gold border + top-left padlock) surviving frame-1 `InventoryBlock.Start()` | 32/32 pure-logic tests + `Release` build + **live solo verified** (`0.1.0+b9.a5aa85c`: gold badge, save/reload persistence, food quality hierarchy pulling Beans; surfaced sidecar save-sync quirk) |
 
 ---
 
@@ -81,6 +81,9 @@ Attempt #1 was the first greenfield build executed from `qol-craft`, intentional
    - Cloning `Standard-1.json` → `QolTest-1.json` before live testing showed two identical `"Standard-1"` entries in Load Game until `"saveDisplayName"` inside the JSON was updated too.
 8. **Missed pre-publish OSS hygiene gate:**
    - Starting locally (`git init`) and later pushing publicly with `gh repo create --public` ran a privacy scan (`gitleaks` / `git log -p`) but skipped the full `open-source-repo` / `oss-audit` profile pass (`SECURITY.md`, `.gitattributes`, `AGENTS.md` profile).
+9. **Sidecar lock save-lifecycle desync (quit without saving):**
+   - Writing `Alt+Click` locked `WorldObjectId`s immediately to a global sidecar file (`BepInEx/config/...locks.txt`) meant toggling a lock and quitting *without saving* still showed that item locked on reload (because the pre-existing item kept the same `WorldObjectId`).
+   - **Fix for future runs (`INV-2`):** Scope sidecar lock files **per save** (keyed by save name/world ID) and **flush dirty sidecar state inside the game's Save hook** (staging changes in memory until save) so quitting without saving rolls back locks in sync with the save while keeping zero custom save data. Keep consumption-surviving rules in `STO-5` target stocks rather than instance locks.
 
 ---
 

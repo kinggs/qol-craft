@@ -6,7 +6,7 @@ Use this sequence when starting a fresh `qol-craft-<game>` mod repository for a 
 
 1. **Confirm you are NOT inside `qol-craft`.** If the current working directory is the `qol-craft` knowledge-base repo, stop immediately before creating any files and instruct the user to create and open a dedicated `qol-craft-<game>` git repository outside `qol-craft`.
 2. **Use the isolated naming convention.** Greenfield mods use `qol-craft-<game>` (for example, `qol-craft-planet-crafter`) so they do not collide with existing `<game>-qol` mods. Upstream forks keep their upstream name.
-3. **Work locally first.** Ensure the destination directory is initialized as a local git repository (`git init` if needed). Do not create a GitHub repo or push to a remote until the user asks to publish — and before any first public push, run the Pre-Publish OSS Gate (`gitleaks` / `git log -p` path & secret scan + `LICENSE`, `SECURITY.md`, `.gitattributes`, `AGENTS.md` profile audit; see [`playbook/engineering-playbook.md`](../../../../playbook/engineering-playbook.md)).
+3. **Work locally first with a clean Day-1 OSS baseline.** Initialize git (`git init` if needed) and scaffold lightweight standard open-source files on day 1 (`LICENSE`, `README.md`, `AGENTS.md`, short `SECURITY.md`, `.gitignore`, `.gitattributes`) so sharing publicly needs zero catch-up commits. Do not create a GitHub repo or push to a remote until the user asks to publish — before pushing publicly, scan full `git log -p` (and `gitleaks` if installed), and after creating the remote configure standard GitHub security settings (see [`playbook/engineering-playbook.md`](../../../../playbook/engineering-playbook.md)).
 
 ## Choose the first playable action
 
@@ -17,16 +17,19 @@ Write down one player action, its visible result and the vanilla rule it must pr
 ## 1. Audit Before Scaffolding
 1. **Verify engine, runtime & loader:** Mono vs. IL2CPP vs. JVM/Lua; active mod loader(s) and language/framework ceiling; Proton/Linux compatibility and known loader quirks (e.g., Unity 6 + BepInEx 5 requires `HideManagerGameObject = true` — automate it in install scripts).
 2. **Audit vanilla QoL & existing mods:** Check what vanilla already does well (including vanilla base-automation reach/LOS scale) and where real co-op pain remains. Cross-check [`catalog/reference-implementations.md`](../../../../catalog/reference-implementations.md) and record reference mods with exact licenses in `docs/Research.md` without copying restricted code/assets.
-3. **Inspect installed game assemblies/scripts locally:**
-   - Inspect the 6 core class families upfront: inventory/containers, player/input backend (legacy vs. Unity New Input System), UI/Options screens, network/RPC transport, machines/producers (separate `Excluded` shredder/seed/input hazards from `CommunalStorage` and `ProducerOutput`), and save format.
-   - Answer early: *How does vanilla sync a container change? Who owns a container when open vs. closed? Does the game have a native mod-message API or lock/mutex?*
+3. **Inspect installed game assemblies & prefabs locally:**
+   - **Linux/Proton search trap:** Never run `find -L` over `~/.steam/steam/steamapps` — Proton's `compatdata/*/pfx/dosdevices/z:` symlinks to `/` and walks `/sys` and `/proc`. Search `steamapps/common/` directly or parse `libraryfolders.vdf`.
+   - Inspect the 6 core class families upfront: inventory/containers, player/input backend (legacy vs. Unity New Input System), UI/Options screens & HUD toast handlers, network/RPC transport, machines/producers (separate `Excluded` shredder/seed/input/runtime-hazard canisters from `CommunalStorage` and `ProducerOutput`), and save format (including hidden backup autosaves). Also inspect prefab assets read-only (e.g., `resources.assets`) where prefab-attached components affect classification or UI cloning.
+   - Answer early: *How does vanilla sync a container change? Who owns a container when open vs. closed (and do display behaviours register permanent watchers)? Does the game have a native mod-message API or lock/mutex?*
    - Keep decompiled output outside the repo (e.g., `%TEMP%/<game>-inspect` or `/tmp/<game>-inspect`).
 
 ## Day-1 Milestone 1 Non-Negotiables
 Include these from commit #1 so Milestone 1 avoids preventable rework (full recipes live in [`playbook/engineering-playbook.md`](../../../../playbook/engineering-playbook.md)):
+- [ ] Pin the SDK/toolchain on day 1 (e.g., `global.json`, `mise.toml`, or your environment's toolchain config) when SDKs are activated per-directory
+- [ ] Lightweight Day-1 OSS baseline (`LICENSE`, `README.md`, `AGENTS.md`, short `SECURITY.md`, `.gitignore`, `.gitattributes`)
 - [ ] Auto-stamped build version (`b<N>.<sha>`) exchanged in co-op handshake
 - [ ] Live `STATUS` header (version + sync state) inside a native **Options → QoL-Craft** tab when feasible
-- [ ] Opt-in `DebugLogging` + `Stopwatch` hot-path telemetry (plus concise 1-line host/guest outcomes)
+- [ ] Opt-in `DebugLogging` + standardized 1-line `[Perf]` `Stopwatch` telemetry (plus concise 1-line host/guest outcomes)
 - [ ] Two-speed `Makefile` (`verify-and-fix` after edits; `verify` with `Release -warnaserror` & POSIX zip check before done)
 - [ ] Dedicated test-save backup & clone (updating any internal display-name field) before first live launch
 - [ ] Engine/loader quirk & input-backend check (e.g., Unity 6 `HideManagerGameObject = true` in install script)
@@ -48,5 +51,7 @@ In the dedicated `qol-craft-<game>` repo, pin one onboarding link to the shared 
 4. **Expand from [`catalog/qol-catalog.md`](../../../../catalog/qol-catalog.md):** Add only features that solve real friction in that specific game, keeping Tier 1 (Vanilla+) strictly separated from any optional Tier 2 (Comfort).
 
 For the first delivery, build the installable package, inspect its contents, and exercise the chosen action from that package on an available game installation. Record the input, observed result and build alongside the exact install, trigger and removal instructions. Keep the first delivery to that feature.
+
+**Stage E parallel-evaluation carve-out:** When running inside a parallel multi-agent bake-off ([`playbook/live-testing-guide.md`](../../../../playbook/live-testing-guide.md) Stage E), stop at `make verify` + the packaged `dist/*.zip` artifact — do **not** install into the shared Steam/loader plugins directory, edit shared loader configs, or launch the game. Record live Stages A–D as pending coordinator evaluation in `docs/Testing.md`.
 
 If the game, loader or peers are unavailable, finish the independent work that can run locally, including linked planner tests where applicable. Identify the missing prerequisite, the exact remaining playtest and its expected result. Record that scenario as pending in the game repo so the next session can resume there.

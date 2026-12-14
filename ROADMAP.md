@@ -8,11 +8,29 @@ Phase 2 widens `qol-craft` in two directions:
 
 ---
 
+## Integration sequence
+
+1. **Consolidate this knowledge base.** Merge the live harvest and the source audit into `main`. Use the [catalog](catalog/qol-catalog.md) for player-facing behavior and defaults, the [architecture guide](architecture/multiplayer-patterns.md) for authority and payment, the [engineering playbook](playbook/engineering-playbook.md) for the build contract, and the [live-testing guide](playbook/live-testing-guide.md) for acceptance. Keep the [three-way audit](field-notes/cross-pollination-pc-raft.md) and [Raft comparison](field-notes/raft-implementation-comparison.md) as evidence. Close the audit after both handoffs are linked. Reconcile the Stage 1 checklist and the Raft experiment ledger against the merged docs before closing their tracking issues.
+2. **Integrate Planet Crafter from its current `main`.** Pin the merged knowledge-base SHA. Retest the six 0.3.2 fixes. Then add an offline patch-target gate alongside the runtime audit, prove runner lifetime through scene transitions, and extend deterministic watcher, payment, replay and save-notice tests. Graduate after vanilla reload and Windows/Proton co-op evidence are recorded. Keep [graduation #8](https://github.com/kinggs/qol-craft/issues/8) open through that gate.
+3. **Integrate the MIT Raft build from its current `main`.** Pin the same baseline and use [the Raft backlog](https://github.com/kinggs/qol-craft-raft-try1-claude/issues/2) as the starting work list. Fix fresh-config restock, native Options and build stamps. Add frame-sequence tests for prepayment and cancellation. Close the parity gates below before switching the play group.
+4. **Harvest new evidence back into this repo.** Send confirmed cross-game lessons through a focused knowledge-base PR. Keep game hooks, distribution scripts and game-specific tests inside their mod repos.
+
+### Recommended Raft cutover gate
+
+- Ship a single versioned BepInEx ZIP for Windows and Proton. Match the installed build, archive, Options and handshake stamps. Require active category restock, a discoverable inventory sort control, usable steering and sail/engine keys, and refuel support for the devices used by the play group.
+- Verify guest deposit, craft, build and refuel. Require full payment before world effects and test timeout, retry, reconnect, the last shared item and the last free slot with a host and two guests. Keep unproven guest transfers disabled. If a third player is unavailable, defer the full replacement unless the play group explicitly accepts narrower guest functionality.
+- Run a normal co-op session on a cloned world with the exact release ZIP, then save, reload and reconnect. Also load the cloned save with the loader disabled. Retain the previous mod artifact and a pre-cutover save backup through acceptance.
+- Confirm whether bulk craft, anchor and reverse controls, compass or raft marker, hold-to-collect, RML, or Relaxed features are required for this group before locking the release scope. The recommended baseline defers these until the group identifies a blocker.
+
+### Implementation session preflight
+
+Open one session inside each mod repo so its own instructions and clean-room rules apply. Record the branch, commit, knowledge-base pin, game build and loader. Verify Git fetch/push, package restore, the pinned SDK and shell tools, and the path to the installed game assemblies. Run the existing verification gate before changing code. Use independent review for high-risk payment or persistence changes and keep one coordinator responsible for merges and release evidence.
+
 ## Phase 2A — Complete & Graduate *The Planet Crafter* (Mod #1)
 
 1. Fold the 11 Attempt #2 lessons into `qol-craft` (`playbook/`, `architecture/`, `catalog/`, `.agents/skills/qol-mod-engineering/`) — **completed**.
 2. Run **Stage C** (pure-vanilla save safety check) and **Stage D** (two-machine Windows ↔ Linux/Proton + three-player contention matrix) — specifically verifying `WatcherRules` busy-container detection and host-to-guest `SaveNotice` sidecar flushes.
-3. Graduate the winning foundation (currently leaning `try2-claude` + `try2-gemini` Options UI polish & Beehive check) into canonical `kinggs/qol-craft-planet-crafter`.
+3. Complete the release checks for the canonical `kinggs/qol-craft-planet-crafter` graduation build.
 
 ---
 
@@ -53,5 +71,7 @@ Before writing a single line of mod code for a new game, run a focused **clean-r
 ---
 
 ## Phase 2D — Template & Tooling Extraction Gate
+
+The shared verification contract is ready to document. Keep executable extraction gated as follows.
 
 Only after **2+ distinct games** (e.g., *The Planet Crafter* + *Stardew Valley* or *Raft*) share identical build/test/packaging/CI conventions will `qol-craft` extract reusable templates or shared scripts — avoiding premature boilerplate.

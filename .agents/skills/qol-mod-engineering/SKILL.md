@@ -11,8 +11,8 @@ Use this skill when designing, auditing, or building a QoL mod grounded in the `
 
 1. **Verify the destination repository first.**
    - Confirm the session is opened inside a dedicated local git repository for the target game (conventionally `qol-craft-<game>`, outside `qol-craft`).
-   - If invoked inside `qol-craft` itself, stop before creating files and ask the user to create and open a dedicated `qol-craft-<game>` repository first.
-   - Work locally in git until the author chooses to publish to their own remote.
+   - Use `qol-craft` for cross-game audits, catalog and playbook work. Make game-specific changes in a dedicated mod session.
+   - Verify which git and publishing methods are available before planning a handoff. Record the mod branch, commit and pinned `qol-craft` baseline.
 2. **Classify scope first (Two-Tier Boundary).**
    - Check [`catalog/qol-catalog.md`](../../../catalog/qol-catalog.md).
    - Keep **Tier 1 (Vanilla+ Core)** strictly rule-preserving (zero balance/cost/speed/save-format changes).
@@ -47,3 +47,9 @@ Use this skill when designing, auditing, or building a QoL mod grounded in the `
 - [Multiplayer & authority decision checklist](references/architecture-checklist.md)
 - [Verification levels, pure-logic tests & co-op checklists](references/verification-and-evidence.md)
 - [New-game onboarding & assembly inspection protocol](references/game-onboarding.md)
+
+## Existing mod integrations
+
+- Start with the [engineering playbook](../../../playbook/engineering-playbook.md) and [live-testing guide](../../../playbook/live-testing-guide.md). Run the existing verification gate before edits and distinguish source checks, offline patch-target checks, interactive smoke and live co-op evidence.
+- For Unity/Harmony, verify exact signatures against the installed build where the game repo supports offline checks. At startup confirm patches attach, and exercise representative hooks after a scene transition. Match the package, runtime banner and handshake stamps before co-op.
+- Confirm fresh config, native Options visibility, contextual input, cancellation and recovery before releases. Use the [roadmap](../../../ROADMAP.md) for current integration order and release gates.

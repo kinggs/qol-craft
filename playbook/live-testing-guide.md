@@ -11,7 +11,7 @@ A reusable, game-agnostic protocol for live-verifying a `qol-craft-<game>` mod b
 Complete this before launching the game with a new build:
 
 1. **Back up your real progression save offline** (outside the game's live save directory).
-2. **Clone a dedicated test save** (for example, `QolTest-1`) and **update any internal display-name field** (such as `"saveDisplayName"` in JSON saves) so Load Game shows a clearly distinct test entry instead of duplicate names.
+2. **Clone a dedicated test save** (for example, `QolTest-1`) and **update any internal display-name or world-name field** (such as `"saveDisplayName"` in Planet Crafter JSON saves or the embedded world name in Raft saves) — some games write saves back to the folder named *inside* the save file rather than the directory it was loaded from, so a folder-renamed copy alone can overwrite your real save!
 3. **Verify loader prerequisites:**
    - Check Steam/Proton launch options (e.g., `WINEDLLOVERRIDES="winhttp=n,b" %command%` for BepInEx 5 on Linux/Proton).
    - On **Unity 6 + BepInEx 5**, verify `HideManagerGameObject = true` in `BepInEx/config/BepInEx.cfg` (default `false` can hang GUI launches permanently on `BootScene` → `Intro`).

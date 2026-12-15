@@ -71,6 +71,10 @@ Borrowing Rolf's epistemic discipline verbatim: **never confuse a green build or
 | Live two-machine co-op checklist | Real RTT, packet ordering, echo timing, vanilla-peer coexistence, cross-OS/Proton parity. |
 
 ### Two-Speed Verification Gates (`Makefile`)
+
+Use a deliberate bad-target fixture to demonstrate that the offline patch check can fail and names the failing target. Record the inspected game assembly inputs. Keep a separate record for runtime attachment and for exercising hooks through a menu or world reload.
+
+For release acceptance, keep the exact candidate archive and record its source commit, ZIP and DLL checksums, game build, loader and multiplayer roles. If the binary changes, start a new artifact record and rerun the affected checks. See the [live launch plan](mod-launch-plan.md) for an example across both mods.
 Keep a clean `Makefile` (using `set -euo pipefail` in shell recipes) with two distinct gates:
 - **After every edit — `make verify-and-fix` (~2s):** fast formatter (`dotnet format`) + linked pure-logic unit tests (`dotnet test`, zero game DLLs).
 - **Once before PR or "done" — `make verify` (~3s+):** format check (`--verify-no-changes`) + pure-logic tests + `Release -warnaserror` build + optional **build-time static Harmony patch-target check** (`make patch-targets`, validating every `[HarmonyPatch]` target & parameter signature against local game assemblies before ever launching the game) + POSIX zip entry-path hygiene check.
